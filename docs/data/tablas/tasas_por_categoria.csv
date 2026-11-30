@@ -1,0 +1,145 @@
+variable,categoria,n,pct,tasa
+estu_genero,F,23173,54.31,26.64
+estu_genero,M,19494,45.69,23.23
+estu_tipodocumento,CC,5827,13.66,46.56
+estu_tipodocumento,CR,233,0.55,41.63
+estu_tipodocumento,NES,225,0.53,33.78
+estu_tipodocumento,PEP,135,0.32,29.63
+estu_tipodocumento,CE,152,0.36,26.32
+estu_tipodocumento,TI,36050,84.49,21.44
+estu_tipodocumento,OTRO,45,0.11,17.78
+estu_nacionalidad,VENEZUELA,515,1.21,28.74
+estu_nacionalidad,COLOMBIA,42126,98.73,25.04
+estu_nacionalidad,OTRO,26,0.06,19.23
+estu_privado_libertad,S,20,0.05,65.0
+estu_privado_libertad,N,42647,99.95,25.06
+estu_reside_mcpio_colegio,No,1551,3.64,27.72
+estu_reside_mcpio_colegio,Si,41116,96.36,24.98
+fami_estratovivienda,Sin Estrato,1600,3.75,53.62
+fami_estratovivienda,Estrato 1,11660,27.33,27.82
+fami_estratovivienda,Estrato 2,14406,33.76,20.98
+fami_estratovivienda,Estrato 3,8877,20.81,17.64
+fami_estratovivienda,Estrato 4,2211,5.18,22.61
+fami_estratovivienda,Estrato 5,701,1.64,31.53
+fami_estratovivienda,Estrato 6,324,0.76,42.9
+fami_estratovivienda,Sin información,2888,6.77,39.89
+fami_educacionmadre,Ninguno,783,1.84,55.43
+fami_educacionmadre,Primaria incompleta,5070,11.88,37.16
+fami_educacionmadre,Primaria completa,3476,8.15,34.35
+fami_educacionmadre,Secundaria (Bachillerato) incompleta,5596,13.12,29.5
+fami_educacionmadre,Secundaria (Bachillerato) completa,11551,27.07,23.22
+fami_educacionmadre,Técnica o tecnológica incompleta,1488,3.49,14.99
+fami_educacionmadre,Técnica o tecnológica completa,4026,9.44,13.31
+fami_educacionmadre,Educación profesional incompleta,1250,2.93,12.08
+fami_educacionmadre,Educación profesional completa,4884,11.45,12.67
+fami_educacionmadre,Postgrado,913,2.14,6.46
+fami_educacionmadre,No sabe,1042,2.44,21.11
+fami_educacionmadre,No Aplica,77,0.18,46.75
+fami_educacionmadre,Sin información,2511,5.89,40.34
+fami_educacionpadre,Ninguno,1279,3.0,52.15
+fami_educacionpadre,Primaria incompleta,6702,15.71,33.08
+fami_educacionpadre,Primaria completa,3512,8.23,32.0
+fami_educacionpadre,Secundaria (Bachillerato) incompleta,5912,13.86,26.71
+fami_educacionpadre,Secundaria (Bachillerato) completa,10165,23.82,22.6
+fami_educacionpadre,Técnica o tecnológica incompleta,924,2.17,17.21
+fami_educacionpadre,Técnica o tecnológica completa,2699,6.33,12.89
+fami_educacionpadre,Educación profesional incompleta,875,2.05,15.2
+fami_educacionpadre,Educación profesional completa,3875,9.08,13.68
+fami_educacionpadre,Postgrado,733,1.72,6.55
+fami_educacionpadre,No sabe,2997,7.02,16.68
+fami_educacionpadre,No Aplica,505,1.18,21.98
+fami_educacionpadre,Sin información,2489,5.83,39.73
+fami_personashogar,1 a 2,3834,8.99,27.07
+fami_personashogar,3 a 4,21156,49.58,20.09
+fami_personashogar,5 a 6,11995,28.11,27.24
+fami_personashogar,7 a 8,2805,6.57,36.93
+fami_personashogar,9 o más,1074,2.52,45.16
+fami_personashogar,Sin información,1803,4.23,34.61
+fami_cuartoshogar,Uno,2262,5.3,33.86
+fami_cuartoshogar,Dos,15680,36.75,24.15
+fami_cuartoshogar,Tres,15975,37.44,21.76
+fami_cuartoshogar,Cuatro,4850,11.37,27.22
+fami_cuartoshogar,Cinco,1338,3.14,34.16
+fami_cuartoshogar,Seis o mas,677,1.59,39.59
+fami_cuartoshogar,Sin información,1885,4.42,33.32
+fami_tieneinternet,Sin información,2535,5.94,39.92
+fami_tieneinternet,No,11122,26.07,38.62
+fami_tieneinternet,Si,29010,67.99,18.6
+fami_tienecomputador,Sin información,1852,4.34,35.64
+fami_tienecomputador,No,19072,44.7,34.2
+fami_tienecomputador,Si,21743,50.96,16.19
+fami_tienelavadora,Sin información,1847,4.33,35.52
+fami_tienelavadora,No,9145,21.43,34.34
+fami_tienelavadora,Si,31675,74.24,21.8
+fami_tieneautomovil,Sin información,1931,4.53,36.92
+fami_tieneautomovil,No,30362,71.16,26.99
+fami_tieneautomovil,Si,10374,24.31,17.28
+cole_naturaleza,OFICIAL,33045,77.45,27.77
+cole_naturaleza,NO OFICIAL,9622,22.55,15.84
+cole_area_ubicacion,RURAL,7427,17.41,40.37
+cole_area_ubicacion,URBANO,35240,82.59,21.86
+cole_calendario,OTRO,131,0.31,29.01
+cole_calendario,A,42472,99.54,25.08
+cole_calendario,B,64,0.15,21.88
+cole_caracter,NO APLICA,701,1.64,36.23
+cole_caracter,Sin información,1604,3.76,34.98
+cole_caracter,TÉCNICO,4568,10.71,29.49
+cole_caracter,ACADÉMICO,22149,51.91,24.09
+cole_caracter,TÉCNICO/ACADÉMICO,13645,31.98,23.48
+cole_genero,MIXTO,41431,97.1,25.64
+cole_genero,MASCULINO,279,0.65,7.89
+cole_genero,FEMENINO,957,2.24,6.17
+cole_jornada,MAÑANA,16744,39.24,25.78
+cole_jornada,TARDE,3916,9.18,25.23
+cole_jornada,UNICA,11542,27.05,20.92
+cole_jornada,COMPLETA,6288,14.74,11.51
+cole_jornada,SABATINA,2204,5.17,53.13
+cole_jornada,NOCHE,1973,4.62,55.09
+cole_bilingue,Sin información,7535,17.66,31.76
+cole_bilingue,S,476,1.12,31.72
+cole_bilingue,N,34656,81.22,23.54
+cole_sede_principal,N,2085,4.89,35.06
+cole_sede_principal,S,40582,95.11,24.57
+cole_depto_ubicacion,VAUPES,19,0.04,68.42
+cole_depto_ubicacion,AMAZONAS,74,0.17,60.81
+cole_depto_ubicacion,CHOCO,352,0.82,58.52
+cole_depto_ubicacion,GUAINIA,33,0.08,51.52
+cole_depto_ubicacion,LA GUAJIRA,770,1.8,47.53
+cole_depto_ubicacion,VICHADA,54,0.13,44.44
+cole_depto_ubicacion,BOLIVAR,2125,4.98,43.15
+cole_depto_ubicacion,MAGDALENA,1377,3.23,41.83
+cole_depto_ubicacion,CAUCA,1056,2.47,39.39
+cole_depto_ubicacion,SUCRE,969,2.27,37.67
+cole_depto_ubicacion,CORDOBA,1664,3.9,34.74
+cole_depto_ubicacion,SAN ANDRES,37,0.09,32.43
+cole_depto_ubicacion,GUAVIARE,91,0.21,30.77
+cole_depto_ubicacion,PUTUMAYO,273,0.64,30.4
+cole_depto_ubicacion,CESAR,1123,2.63,29.83
+cole_depto_ubicacion,ARAUCA,286,0.67,29.72
+cole_depto_ubicacion,TOLIMA,1252,2.93,29.47
+cole_depto_ubicacion,ATLANTICO,2512,5.89,28.9
+cole_depto_ubicacion,ANTIOQUIA,5796,13.58,28.02
+cole_depto_ubicacion,CAQUETA,340,0.8,27.35
+cole_depto_ubicacion,NARIÑO,1352,3.17,26.18
+cole_depto_ubicacion,VALLE,3047,7.14,24.22
+cole_depto_ubicacion,CALDAS,777,1.82,21.49
+cole_depto_ubicacion,HUILA,1022,2.4,20.45
+cole_depto_ubicacion,RISARALDA,821,1.92,20.22
+cole_depto_ubicacion,META,987,2.31,20.16
+cole_depto_ubicacion,QUINDIO,442,1.04,19.0
+cole_depto_ubicacion,CASANARE,439,1.03,17.77
+cole_depto_ubicacion,NORTE SANTANDER,1238,2.9,17.53
+cole_depto_ubicacion,CUNDINAMARCA,2802,6.57,14.81
+cole_depto_ubicacion,SANTANDER,1949,4.57,14.78
+cole_depto_ubicacion,BOGOTÁ,6398,15.0,12.0
+cole_depto_ubicacion,BOYACA,1190,2.79,11.85
+fami_num_bienes,0,4631,10.85,39.3
+fami_num_bienes,1,8336,19.54,35.69
+fami_num_bienes,2,10063,23.58,29.69
+fami_num_bienes,3,12112,28.39,17.41
+fami_num_bienes,4,7525,17.64,10.76
+edad_grupo,14 a 16,17248,40.42,16.05
+edad_grupo,17,14377,33.7,22.73
+edad_grupo,18,6535,15.32,35.01
+edad_grupo,19 a 20,3119,7.31,47.23
+edad_grupo,21 o más,1388,3.25,65.2

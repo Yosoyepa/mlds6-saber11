@@ -1,0 +1,7 @@
+,punt_lectura_critica,punt_matematicas,punt_ingles,punt_c_naturales,punt_sociales_ciudadanas,punt_global
+punt_lectura_critica,1.0,0.766,0.706,0.776,0.809,0.911
+punt_matematicas,0.766,1.0,0.68,0.81,0.75,0.908
+punt_ingles,0.706,0.68,1.0,0.716,0.702,0.803
+punt_c_naturales,0.776,0.81,0.716,1.0,0.804,0.921
+punt_sociales_ciudadanas,0.809,0.75,0.702,0.804,1.0,0.918
+punt_global,0.911,0.908,0.803,0.921,0.918,1.0

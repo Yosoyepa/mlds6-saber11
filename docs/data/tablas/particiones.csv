@@ -1,0 +1,3 @@
+particion,estudiantes,colegios,tasa_bajo_desempeno,puntaje_global_medio,estudiantes_pct
+entrenamiento,42667,7326,25.08,249.87,79.93
+prueba,10713,1833,24.72,250.68,20.07

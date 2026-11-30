@@ -26,7 +26,7 @@ Las secretarías de educación y los colegios tienen recursos limitados para ref
 
 Desarrollar y desplegar un modelo de *machine learning* que, con la información disponible al momento de la inscripción al examen (cuestionario socioeconómico del estudiante y características de su colegio), estime la probabilidad de que un estudiante obtenga un puntaje global en el cuartil inferior nacional, para que secretarías de educación y colegios prioricen sus programas de refuerzo antes de la prueba.
 
-En términos de analítica, es un problema de **clasificación binaria supervisada**. La variable objetivo, `bajo_desempeno`, vale 1 cuando el puntaje global es igual o inferior al percentil 25 nacional del periodo (209 puntos en 2022-4) y 0 en caso contrario.
+En términos de analítica, es un problema de **clasificación binaria supervisada**. La variable objetivo, `bajo_desempeno`, vale 1 cuando el puntaje global es inferior al percentil 25 nacional del periodo (210 puntos en 2022-4) y 0 en caso contrario.
 
 ### Objetivos específicos
 
@@ -89,7 +89,7 @@ Decisiones de método que se adoptan desde ya:
 - **Trabajo iterativo.** Cada semana es una iteración que termina con un entregable verificable y un *commit* en el repositorio. Los hallazgos de una fase pueden devolver el trabajo a la anterior, como prevé CRISP-DM.
 - **Sin fuga de información.** Solo entran al modelo variables conocidas en la inscripción. La partición de los datos se hace por colegio, de modo que el conjunto de prueba contenga colegios que el modelo no vio; así la evaluación refleja el uso real en instituciones nuevas.
 - **Reproducibilidad.** Los datos no se guardan en Git: se obtienen con un script parametrizado que registra la consulta y la huella del archivo descargado. El versionamiento de datos y modelos se hará con DVC y el registro de experimentos con MLflow.
-- **Herramientas.** Python, pandas y scikit-learn; plotnine y matplotlib para visualización; Git y GitHub para control de versiones; FastAPI para el servicio web.
+- **Herramientas.** Python, pandas y scikit-learn; matplotlib para visualización; Git y GitHub para control de versiones; FastAPI para el servicio web.
 
 ## Cronograma
 

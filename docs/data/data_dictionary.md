@@ -112,14 +112,74 @@ Puntajes obtenidos. Solo se conocen después del examen: **no se usan como predi
 - **Rango/Valores posibles**: rango o valores que puede tomar la variable.
 - **Fuente de datos**: fuente de los datos de la variable.
 
-## Base de datos 2: variables derivadas
+## Base de datos 2: tabla procesada para análisis y modelamiento
 
-Variables que no vienen en la fuente y que el proyecto construye a partir de la base de datos 1. Se definen aquí para dejar fijada la variable objetivo; se calculan en la fase de preprocesamiento.
+Resultado de aplicar el preprocesamiento (`scripts/preprocessing/main.py`) a la base de datos 1. Es la tabla con la que se hace el análisis exploratorio y se entrenarán los modelos. No tiene valores faltantes.
+
+| | |
+| --- | --- |
+| **Origen** | Base de datos 1, transformada por `saber11.preprocessing.preprocesar` |
+| **Tamaño** | 53.380 filas (una por estudiante) y 33 columnas |
+| **Llave** | `estu_consecutivo` |
+| **Archivo local** | `data/processed/saber11_20224_d7_procesado.csv` (CSV en UTF-8) |
+| **Filas excluidas** | 27 estudiantes cuyo resultado no ha sido validado por el ICFES |
+
+En la columna **Fuente de datos**, *directa* indica que la variable se copia de la base de datos 1 y solo cambia el tratamiento de los faltantes; *derivada* indica que se calcula a partir de otras.
+
+### 2.1 Control y resultado (5 variables)
 
 | Variable | Descripción | Tipo de dato | Rango/Valores posibles | Fuente de datos |
 | --- | --- | --- | --- | --- |
-| bajo_desempeno | **Variable objetivo.** Indica si el estudiante quedó en el cuartil inferior nacional del puntaje global | Entero (binaria) | `1` si `punt_global` ≤ 209 (percentil 25 del periodo 2022-4); `0` en caso contrario. Proporción esperada de la clase 1: 25,0 % | Derivada de `punt_global` |
-| edad | Edad del estudiante en años cumplidos a la fecha del examen | Numérico | Se espera entre 14 y 25 años para la mayoría; las edades fuera de un rango verosímil se tratan como faltantes | Derivada de `estu_fechanacimiento` |
+| estu_consecutivo | Identificador anónimo del estudiante. Llave de la tabla | Texto (identificador) | 16 caracteres; 53.380 valores únicos | Directa |
+| cole_cod_dane_establecimiento | Código DANE del colegio. Se usa para agrupar, no como predictora | Texto (código) | 12 dígitos; 9.159 colegios | Directa |
+| particion | Conjunto al que pertenece el estudiante. Todos los estudiantes de un colegio comparten partición | Texto (categórica) | `entrenamiento` (42.667 estudiantes, 79,93 %), `prueba` (10.713, 20,07 %) | Derivada de una huella MD5 de `cole_cod_dane_establecimiento` |
+| bajo_desempeno | **Variable objetivo.** Indica si el puntaje global es inferior al percentil 25 nacional del periodo | Entero (binaria) | `1` si `punt_global` < 210 (25,01 %); `0` en caso contrario (74,99 %) | Derivada de `punt_global` |
+| punt_global | Puntaje global del examen. Se conserva como referencia y para análisis; **no es predictora** | Numérico (float64) | 88 a 450; media 250,0 | Directa |
+
+### 2.2 Estudiante (7 variables)
+
+| Variable | Descripción | Tipo de dato | Rango/Valores posibles | Fuente de datos |
+| --- | --- | --- | --- | --- |
+| estu_genero | Sexo del estudiante | Texto (binaria) | `F`, `M` | Directa |
+| estu_tipodocumento | Tipo de documento de identidad, con los tipos poco frecuentes agrupados | Texto (categórica) | `TI`, `CC`, `CR`, `NES`, `CE`, `PEP`, `OTRO` | Derivada: `PE`, `NUIP`, `PET` y `PPT` pasan a `OTRO` |
+| estu_nacionalidad | País de nacionalidad, con los países poco frecuentes agrupados | Texto (categórica) | `COLOMBIA`, `VENEZUELA`, `OTRO` | Derivada: los otros 13 países pasan a `OTRO` |
+| estu_privado_libertad | Indica si el estudiante está privado de la libertad | Texto (binaria) | `N`, `S` | Directa |
+| estu_reside_mcpio_colegio | Indica si el estudiante vive en el mismo municipio donde está su colegio | Texto (binaria) | `Si` (96 %), `No` (4 %) | Derivada de `estu_cod_reside_mcpio` y `cole_cod_mcpio_ubicacion` |
+| edad | Edad en años cumplidos a septiembre de 2022, mes de aplicación del examen | Entero | 14 a 70; mediana 17. Las edades fuera de ese rango se reemplazan por la mediana de entrenamiento | Derivada de `estu_fechanacimiento` |
+| edad_imputada | Marca las edades que fueron imputadas | Entero (binaria) | `1` en 45 estudiantes, `0` en el resto | Derivada |
+
+### 2.3 Hogar (10 variables)
+
+Las nueve variables del cuestionario conservan sus categorías originales (sección 1.3) y agregan `Sin información` para quienes no respondieron.
+
+| Variable | Descripción | Tipo de dato | Rango/Valores posibles | Fuente de datos |
+| --- | --- | --- | --- | --- |
+| fami_estratovivienda | Estrato socioeconómico de la vivienda | Texto (categórica ordinal) | `Sin Estrato`, `Estrato 1` a `Estrato 6`, `Sin información` | Directa |
+| fami_educacionmadre | Máximo nivel educativo de la madre | Texto (categórica ordinal) | 10 niveles, de `Ninguno` a `Postgrado`, más `No sabe`, `No Aplica` y `Sin información` | Directa |
+| fami_educacionpadre | Máximo nivel educativo del padre | Texto (categórica ordinal) | Las mismas 13 categorías de `fami_educacionmadre` | Directa |
+| fami_personashogar | Número de personas en el hogar | Texto (categórica ordinal) | `1 a 2`, `3 a 4`, `5 a 6`, `7 a 8`, `9 o más`, `Sin información` | Directa |
+| fami_cuartoshogar | Número de cuartos en que duermen las personas del hogar | Texto (categórica ordinal) | `Uno`, `Dos`, `Tres`, `Cuatro`, `Cinco`, `Seis o mas`, `Sin información` | Directa |
+| fami_tieneinternet | El hogar tiene internet | Texto (categórica) | `Si`, `No`, `Sin información` | Directa |
+| fami_tienecomputador | El hogar tiene computador | Texto (categórica) | `Si`, `No`, `Sin información` | Directa |
+| fami_tienelavadora | El hogar tiene lavadora | Texto (categórica) | `Si`, `No`, `Sin información` | Directa |
+| fami_tieneautomovil | El hogar tiene automóvil | Texto (categórica) | `Si`, `No`, `Sin información` | Directa |
+| fami_num_bienes | Número de bienes y servicios que el hogar declara tener, entre internet, computador, lavadora y automóvil | Entero | 0 a 4; mediana 2. Si no se respondió ninguna de las cuatro preguntas se usa la mediana de entrenamiento | Derivada de las cuatro variables anteriores |
+
+### 2.4 Colegio (11 variables)
+
+| Variable | Descripción | Tipo de dato | Rango/Valores posibles | Fuente de datos |
+| --- | --- | --- | --- | --- |
+| cole_naturaleza | Sector del colegio | Texto (binaria) | `OFICIAL`, `NO OFICIAL` | Directa |
+| cole_area_ubicacion | Zona de la sede | Texto (binaria) | `URBANO`, `RURAL` | Directa |
+| cole_calendario | Calendario académico | Texto (categórica) | `A`, `B`, `OTRO` | Directa |
+| cole_caracter | Carácter de la formación | Texto (categórica) | `ACADÉMICO`, `TÉCNICO`, `TÉCNICO/ACADÉMICO`, `NO APLICA`, `Sin información` | Directa |
+| cole_genero | Población que atiende según sexo | Texto (categórica) | `MIXTO`, `FEMENINO`, `MASCULINO` | Directa |
+| cole_jornada | Jornada de la sede | Texto (categórica) | `MAÑANA`, `TARDE`, `UNICA`, `COMPLETA`, `SABATINA`, `NOCHE` | Directa |
+| cole_bilingue | Indica si el colegio es bilingüe | Texto (categórica) | `N`, `S`, `Sin información` | Directa |
+| cole_sede_principal | Indica si la sede es la principal | Texto (binaria) | `S`, `N` | Directa |
+| cole_depto_ubicacion | Departamento de la sede | Texto (categórica) | 33 valores (32 departamentos y Bogotá) | Directa |
+| cole_cod_depto_ubicacion | Código DIVIPOLA del departamento. Reservado para variables agregadas | Texto (código) | 2 dígitos, 33 valores | Directa |
+| cole_cod_mcpio_ubicacion | Código DIVIPOLA del municipio. Reservado para variables agregadas | Texto (código) | 5 dígitos, 1.104 valores | Directa |
 
 - **Variable**: nombre de la variable.
 - **Descripción**: breve descripción de la variable.
@@ -127,17 +187,18 @@ Variables que no vienen en la fuente y que el proyecto construye a partir de la 
 - **Rango/Valores posibles**: rango o valores que puede tomar la variable.
 - **Fuente de datos**: fuente de los datos de la variable.
 
-## Uso previsto de las variables
+## Uso de las variables en el proyecto
 
 | Rol | Variables |
 | --- | --- |
-| Objetivo | `bajo_desempeno`, derivada de `punt_global` |
-| Predictoras candidatas | Las 9 variables del hogar (`fami_*`); del estudiante: `estu_genero`, `estu_tipodocumento`, `estu_privado_libertad`, `estu_nacionalidad`, la edad y el departamento y municipio de residencia; del colegio: `cole_naturaleza`, `cole_area_ubicacion`, `cole_calendario`, `cole_caracter`, `cole_genero`, `cole_jornada`, `cole_bilingue`, `cole_sede_principal` y la ubicación |
-| Agrupación | `cole_cod_dane_establecimiento`, `cole_cod_dane_sede` y `cole_codigo_icfes`: para partir los datos por colegio y calcular variables agregadas |
+| Objetivo | `bajo_desempeno` |
+| Predictoras candidatas (26) | Estudiante: `estu_genero`, `estu_tipodocumento`, `estu_nacionalidad`, `estu_privado_libertad`, `estu_reside_mcpio_colegio`, `edad`, `edad_imputada`. Hogar: las nueve variables `fami_*` del cuestionario y `fami_num_bienes`. Colegio: `cole_naturaleza`, `cole_area_ubicacion`, `cole_calendario`, `cole_caracter`, `cole_genero`, `cole_jornada`, `cole_bilingue`, `cole_sede_principal`, `cole_depto_ubicacion` |
+| Agrupación y variables agregadas | `cole_cod_dane_establecimiento`, `cole_cod_depto_ubicacion`, `cole_cod_mcpio_ubicacion` |
+| Control | `estu_consecutivo`, `particion`, `punt_global` |
 | Excluidas por fuga de información | `punt_matematicas`, `punt_lectura_critica`, `punt_sociales_ciudadanas`, `punt_c_naturales`, `punt_ingles`, `desemp_ingles` |
-| Excluidas por no aportar información | `periodo` y `estu_estudiante` (constantes), `estu_consecutivo` (llave), `estu_estadoinvestigacion`, `estu_pais_reside` (duplica a `estu_nacionalidad`), nombres de colegio y sede, y el lugar de presentación del examen |
+| Excluidas por no aportar información | `periodo` y `estu_estudiante` (constantes), `estu_estadoinvestigacion` (se usa solo para filtrar), `estu_pais_reside` (duplica a `estu_nacionalidad`), `estu_fechanacimiento` (reemplazada por `edad`), los nombres de colegio, sede y municipio, los lugares de residencia y de presentación del examen, y los códigos de sede e ICFES |
 
-Esta asignación es preliminar y se confirma en el análisis exploratorio.
+La fuerza con que cada predictora se asocia al objetivo está en el [reporte de datos](data_summary.md#ranking-de-variables).
 
 ## Observaciones de calidad detectadas en la carga
 

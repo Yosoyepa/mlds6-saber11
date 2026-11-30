@@ -1,0 +1,42 @@
+,variable_1,variable_2,v_cramer
+0,Tiene computador,Tiene lavadora,0.708
+1,Tiene computador,Tiene automóvil,0.705
+2,Educación de la madre,Tiene internet,0.704
+3,Educación del padre,Tiene internet,0.69
+4,Tiene lavadora,Tiene automóvil,0.687
+5,Estrato de la vivienda,Tiene internet,0.676
+6,Personas en el hogar,Tiene computador,0.657
+7,Personas en el hogar,Tiene lavadora,0.656
+8,Cuartos del hogar,Tiene lavadora,0.653
+9,Cuartos del hogar,Tiene computador,0.652
+10,Personas en el hogar,Tiene automóvil,0.641
+11,Cuartos del hogar,Tiene automóvil,0.637
+12,Tipo de documento,Nacionalidad,0.62
+13,Tiene automóvil,Número de bienes del hogar,0.597
+14,Tiene computador,Número de bienes del hogar,0.59
+15,Tiene internet,Número de bienes del hogar,0.562
+16,Sector del colegio,Jornada,0.533
+17,Tiene lavadora,Número de bienes del hogar,0.521
+18,Personas en el hogar,Cuartos del hogar,0.474
+19,Tiene internet,Tiene computador,0.468
+20,Educación de la madre,Tiene computador,0.408
+21,Educación de la madre,Educación del padre,0.402
+22,Tiene internet,Tiene lavadora,0.401
+23,Educación del padre,Tiene computador,0.392
+24,Educación de la madre,Tiene automóvil,0.391
+25,Estrato de la vivienda,Tiene computador,0.39
+26,Tipo de documento,Edad (grupos),0.387
+27,Educación del padre,Tiene automóvil,0.379
+28,Estrato de la vivienda,Tiene automóvil,0.374
+29,Educación de la madre,Tiene lavadora,0.368
+30,Tiene internet,Tiene automóvil,0.366
+31,Estrato de la vivienda,Educación de la madre,0.364
+32,Carácter del colegio,Colegio bilingüe,0.363
+33,Estrato de la vivienda,Educación del padre,0.357
+34,Educación del padre,Tiene lavadora,0.356
+35,Estrato de la vivienda,Tiene lavadora,0.352
+36,Sector del colegio,Carácter del colegio,0.347
+37,Sector del colegio,Número de bienes del hogar,0.343
+38,Cuartos del hogar,Tiene internet,0.34
+39,Personas en el hogar,Tiene internet,0.334
+40,Educación de la madre,Sector del colegio,0.321

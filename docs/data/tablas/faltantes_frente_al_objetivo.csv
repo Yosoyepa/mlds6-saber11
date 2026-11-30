@@ -1,0 +1,12 @@
+variable,faltantes,faltantes_pct,tasa_con_dato,tasa_sin_dato,diferencia_pp
+cole_bilingue,9665,18.1,23.65,31.11,7.46
+fami_estratovivienda,3584,6.71,23.93,39.96,16.03
+fami_tieneinternet,3179,5.95,24.05,40.11,16.06
+fami_educacionmadre,3127,5.86,24.04,40.52,16.48
+fami_educacionpadre,3105,5.81,24.09,39.81,15.72
+fami_tieneautomovil,2445,4.58,24.44,36.69,12.25
+fami_cuartoshogar,2376,4.45,24.62,33.16,8.54
+fami_tienecomputador,2343,4.39,24.52,35.51,10.99
+fami_tienelavadora,2341,4.38,24.53,35.28,10.75
+fami_personashogar,2285,4.28,24.57,34.57,10.0
+cole_caracter,2116,3.96,24.66,33.27,8.61

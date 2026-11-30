@@ -1,0 +1,48 @@
+{
+  "general": {
+    "filas_cargadas": 53407,
+    "columnas_cargadas": 51,
+    "filas_procesadas": 53380,
+    "columnas_procesadas": 33,
+    "tipos_cargados": {
+      "str": 44,
+      "float64": 6,
+      "datetime64[us]": 1
+    }
+  },
+  "calidad": {
+    "filas_archivo_crudo": 106850,
+    "duplicados_exactos": 53443,
+    "llaves_repetidas": 0,
+    "variables_con_faltantes": 14,
+    "celdas_faltantes_pct": 1.36,
+    "filas_completas_pct": 73.46,
+    "sin_cuestionario_hogar": 1258,
+    "resultados_no_publicados": 27,
+    "tasa_base_datos_cargados": 25.0
+  },
+  "objetivo": {
+    "umbral": 210,
+    "tasa_bajo_desempeno_pct": 25.01,
+    "puntaje_global_media": 250.03,
+    "puntaje_global_mediana": 247.0,
+    "puntaje_global_desv_est": 51.97,
+    "puntaje_global_asimetria": 0.284,
+    "razon_de_clases": 3.0
+  },
+  "variables": {
+    "tasa_base_entrenamiento_pct": 25.08,
+    "filas_entrenamiento": 42667
+  },
+  "ranking": {
+    "variables_evaluadas": 25
+  },
+  "relaciones": {
+    "correlacion_intraclase": 0.215,
+    "colegios_entrenamiento": 7326,
+    "mediana_estudiantes_por_colegio": 4.0,
+    "colegios_con_minimo_de_estudiantes": 1314,
+    "colegios_sin_bajo_desempeno_pct": 16.8,
+    "colegios_con_mas_de_la_mitad_pct": 12.1
+  }
+}
