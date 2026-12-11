@@ -68,6 +68,8 @@ python scripts/evaluation/main.py         # 5. evalúa el modelo final en la par
 | 4. Modelamiento | Tablas de cada experimento en `docs/modeling/tablas/` y modelo final en `models/` |
 | 5. Evaluación | Tablas `07_*` y 7 figuras en `docs/modeling/figuras/` |
 
+Los resultados del repositorio se obtuvieron con Python 3.12 y las versiones de [`requirements.txt`](requirements.txt). Para reconstruir exactamente ese entorno, reemplace `pip install -e .` por `pip install -r requirements.txt` seguido de `pip install -e . --no-deps`.
+
 El modelamiento se puede ejecutar por etapas con `--etapa` (`linea_base`, `caracteristicas`, `seleccion`, `modelos`, `ajuste`, `final`).
 
 Cada fase está documentada con sus salidas en un notebook ejecutado:
@@ -116,7 +118,7 @@ alerta = final.alerta(estudiantes)               # 1 si supera el umbral de oper
 * `tests`: pruebas automáticas.
 * `dvc.yaml` y `dvc.lock`: tubería reproducible y huella de cada insumo y resultado.
 * `data` y `models`: datos y modelo entrenado. No se versionan en Git; se regeneran con los scripts.
-* `pyproject.toml`: definición del paquete y sus dependencias.
+* `pyproject.toml`: definición del paquete y sus dependencias. `requirements.txt` fija las versiones exactas con que se probó.
 
 ## Licencia de los datos
 
