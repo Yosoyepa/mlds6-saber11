@@ -1,0 +1,5 @@
+modelo,roc_auc_media,roc_auc_desv,pr_auc_media,pr_auc_desv,brier_media,brier_desv,precision_media,precision_desv,recall_media,recall_desv,f1_media,f1_desv,segundos
+"Regresión logística, sin pesos",0.7744,0.0084,0.5461,0.01,0.1523,0.0019,0.4436,0.0184,0.7001,0.0001,0.5429,0.0137,7.8
+"Regresión logística, pesos balanceados",0.7752,0.0082,0.5441,0.0098,0.1917,0.004,0.4434,0.0179,0.7001,0.0001,0.5428,0.0133,6.3
+"Gradient boosting, sin pesos",0.7881,0.007,0.5717,0.0109,0.148,0.0021,0.4633,0.0111,0.7001,0.0001,0.5575,0.0081,12.2
+"Gradient boosting, pesos balanceados",0.7879,0.0069,0.5712,0.012,0.1839,0.0041,0.4658,0.0138,0.7001,0.0001,0.5593,0.0099,18.5
