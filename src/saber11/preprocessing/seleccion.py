@@ -94,6 +94,11 @@ def ranking_por_informacion_mutua(matriz: np.ndarray, y: Sequence[int], nombres:
     """
     matriz = np.asarray(matriz, dtype="float64")
     discretas = np.array([np.unique(matriz[:, j]).size <= 10 for j in range(matriz.shape[1])])
+    # Las columnas discretas pueden venir estandarizadas (valores no enteros): se
+    # reemplazan por el código entero de cada valor, que conserva la misma información.
+    matriz = matriz.copy()
+    for j in np.flatnonzero(discretas):
+        matriz[:, j] = np.unique(matriz[:, j], return_inverse=True)[1]
     informacion = mutual_info_classif(matriz, np.asarray(y), discrete_features=discretas, random_state=SEMILLA)
     tabla = pd.DataFrame({"caracteristica": list(nombres), "informacion_mutua": informacion})
     tabla = tabla.sort_values("informacion_mutua", ascending=False).reset_index(drop=True)

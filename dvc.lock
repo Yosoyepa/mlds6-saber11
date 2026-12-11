@@ -113,8 +113,8 @@ stages:
       size: 12529
     - path: src/saber11/preprocessing/seleccion.py
       hash: md5
-      md5: 4d7057e7163f3d6609de03db439b66cc
-      size: 8129
+      md5: 41894daa38881f557aea29a2155403fb
+      size: 8439
     - path: src/saber11/training
       hash: md5
       md5: ed45022f66e5e6ecba22f3bfd4164ff1.dir
