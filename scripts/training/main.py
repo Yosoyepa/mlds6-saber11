@@ -29,6 +29,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import os
 import sys
 from pathlib import Path
 
@@ -248,7 +249,7 @@ def etapa_final(entrenamiento, particiones, registro) -> None:
     final = entrenar_modelo_final(modelos[elegido], entrenamiento, particiones, descripcion)
     ruta = guardar_modelo(final, DIRECTORIO_MODELOS)
     logger.info("Modelo final guardado en %s. Umbral de operación: %.4f.", ruta, final.umbral)
-    registro.modelo(elegido, final.modelo, final.ficha["validacion_cruzada"], mejores[clave])
+    registro.modelo(elegido, final.ficha["validacion_cruzada"], mejores[clave], [ruta, ruta.with_suffix(".json")])
 
 
 ETAPAS = {
@@ -270,6 +271,7 @@ def main() -> int:
 
     DIRECTORIO_TABLAS.mkdir(parents=True, exist_ok=True)
     registro = Registro(argumentos.mlflow, RAIZ / "mlflow.db")
+    os.chdir(RAIZ)  # MLflow guarda sus artefactos en la carpeta de trabajo
     tabla = dat.cargar_tabla(RAIZ / "data" / "raw", RAIZ / "data" / "processed")
     entrenamiento = dat.separar(tabla, lim.ENTRENAMIENTO)
     particiones = crear_particiones(entrenamiento.y, entrenamiento.grupos)

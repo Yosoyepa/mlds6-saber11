@@ -18,7 +18,7 @@ from __future__ import annotations
 import logging
 import math
 from pathlib import Path
-from typing import Dict, Optional, Union
+from typing import Dict, Optional, Sequence, Union
 
 import pandas as pd
 
@@ -64,12 +64,21 @@ class Registro:
                 }
                 self._mlflow.log_metrics(metricas)
 
-    def modelo(self, nombre: str, modelo, metricas: Dict[str, float], parametros: Dict[str, object]) -> None:
-        """Registra el modelo final con sus métricas y su artefacto."""
+    def modelo(self, nombre: str, metricas: Dict[str, float], parametros: Dict[str, object], archivos: Sequence[Path]) -> None:
+        """Registra el modelo final: sus métricas, sus hiperparámetros y sus archivos.
+
+        Se adjuntan los archivos ya guardados en ``models/`` en lugar de volver
+        a serializar el modelo. Un fallo del registro no interrumpe el
+        entrenamiento: el modelo ya está en disco.
+        """
         if not self.activo:
             return
-        with self._mlflow.start_run(run_name=nombre):
-            self._mlflow.set_tag("etapa", "final")
-            self._mlflow.log_params(parametros)
-            self._mlflow.log_metrics({clave: float(valor) for clave, valor in metricas.items()})
-            self._mlflow.sklearn.log_model(modelo, name="modelo")
+        try:
+            with self._mlflow.start_run(run_name=nombre):
+                self._mlflow.set_tag("etapa", "final")
+                self._mlflow.log_params(parametros)
+                self._mlflow.log_metrics({clave: float(valor) for clave, valor in metricas.items()})
+                for archivo in archivos:
+                    self._mlflow.log_artifact(str(archivo))
+        except Exception as error:  # noqa: BLE001 - el registro es accesorio
+            logger.warning("No se pudo registrar el modelo final en MLflow: %s", error)

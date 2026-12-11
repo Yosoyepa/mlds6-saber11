@@ -1,4 +1,4 @@
 modelo,roc_auc_media,roc_auc_desv,pr_auc_media,pr_auc_desv,brier_media,brier_desv,precision_media,precision_desv,recall_media,recall_desv,f1_media,f1_desv,segundos
-Ingenuo (tasa base),0.5,0.0,0.2508,0.0001,0.1879,0.0,0.2508,0.0001,1.0,0.0,0.4011,0.0001,0.2
-Regla: estrato 1 o sin estrato,0.5484,0.0044,0.2733,0.0025,0.3693,0.0076,0.3095,0.0067,0.3833,0.008,0.3424,0.0047,0.2
-Línea base: logística one-hot,0.7739,0.0069,0.5509,0.0093,0.1518,0.0017,0.4437,0.014,0.7001,0.0001,0.5431,0.0105,10.0
+Ingenuo (tasa base),0.5,0.0,0.2508,0.0001,0.1879,0.0,0.2508,0.0001,1.0,0.0,0.4011,0.0001,0.1
+Regla: estrato 1 o sin estrato,0.5484,0.0044,0.2733,0.0025,0.3693,0.0076,0.3095,0.0067,0.3833,0.008,0.3424,0.0047,0.1
+Línea base: logística one-hot,0.7739,0.0069,0.5509,0.0093,0.1518,0.0017,0.4437,0.014,0.7001,0.0001,0.5431,0.0105,7.5
