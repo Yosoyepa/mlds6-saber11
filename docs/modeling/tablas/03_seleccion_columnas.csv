@@ -1,0 +1,78 @@
+caracteristica,informacion_mutua,posicion,coeficiente_l1_c001,conservada_l1_c001
+cole_cod_mcpio_ubicacion,0.0493,1,0.3784,1
+edad_tope,0.0355,2,0.3154,1
+cole_depto_ubicacion,0.0316,3,0.2109,1
+fami_num_bienes,0.0283,4,0.0,0
+fami_educacion_max,0.0255,5,-0.0071,1
+fami_educacionmadre_nivel,0.0251,6,-0.2001,1
+fami_tieneinternet_Si,0.0228,7,-0.2501,1
+fami_tienecomputador_Si,0.0222,8,-0.2081,1
+extraedad,0.0211,9,0.0,0
+fami_educacionpadre_nivel,0.0182,10,-0.1137,1
+fami_tienecomputador_No,0.0178,11,0.0,0
+estu_tipodocumento_TI,0.0174,12,-0.1971,1
+estu_tipodocumento_CC,0.0174,13,0.0,0
+fami_tieneinternet_No,0.0162,14,0.0,0
+fami_hacinamiento,0.0136,15,0.0568,1
+cole_area_ubicacion_RURAL,0.0121,16,0.0,0
+cole_area_ubicacion_URBANO,0.0121,17,-0.2977,1
+fami_estratovivienda_nivel,0.0117,18,0.088,1
+cole_jornada_NOCHE,0.01,19,0.4229,1
+cole_jornada_SABATINA,0.0098,20,0.4278,1
+cole_jornada_COMPLETA,0.0097,21,-0.4262,1
+fami_tienelavadora_Si,0.0079,22,-0.0062,1
+fami_personashogar_nivel,0.0073,23,0.0,0
+cole_naturaleza_OFICIAL,0.0071,24,0.0,0
+cole_naturaleza_NO OFICIAL,0.0071,25,-0.0878,1
+fami_preguntas_sin_responder,0.0066,26,0.0263,1
+fami_tienelavadora_No,0.0059,27,0.0,0
+fami_tieneautomovil_Si,0.0055,28,0.0,0
+fami_estratovivienda__sin_información,0.0039,29,0.0,0
+fami_educacionmadre__sin_información,0.0035,30,0.0,0
+cole_genero_MIXTO,0.0035,31,0.0,0
+fami_tieneinternet_Sin información,0.0034,32,0.0,0
+fami_educacionpadre__sin_información,0.0032,33,0.0,0
+fami_cuartoshogar_nivel,0.0032,34,0.1514,1
+cole_genero_FEMENINO,0.0028,35,0.0,0
+cole_bilingue_N,0.0026,36,-0.1678,1
+fami_tieneautomovil_No,0.0025,37,-0.0338,1
+cole_bilingue_Sin información,0.0024,38,0.0,0
+cole_jornada_UNICA,0.0018,39,-0.1195,1
+fami_tieneautomovil_Sin información,0.0016,40,0.0,0
+fami_educacionpadre__no_sabe,0.0015,41,-0.0474,1
+cole_sede_principal_S,0.0013,42,-0.2472,1
+cole_sede_principal_N,0.0013,43,0.0,0
+fami_tienecomputador_Sin información,0.0012,44,0.0,0
+fami_tienelavadora_Sin información,0.0012,45,0.0,0
+fami_personashogar__sin_información,0.001,46,0.0,0
+cole_caracter_Sin información,0.0009,47,0.0,0
+fami_cuartoshogar__sin_información,0.0008,48,0.0,0
+estu_genero_F,0.0008,49,0.0,0
+estu_genero_M,0.0008,50,-0.1778,1
+cole_genero_MASCULINO,0.0007,51,0.0,0
+cole_caracter_TÉCNICO,0.0006,52,0.0,0
+cole_caracter_NO APLICA,0.0005,53,0.0,0
+estu_tipodocumento_CR,0.0004,54,0.0,0
+cole_caracter_TÉCNICO/ACADÉMICO,0.0003,55,-0.0533,1
+cole_caracter_ACADÉMICO,0.0003,56,0.0,0
+fami_educacionmadre__no_aplica,0.0002,57,0.0,0
+estu_privado_libertad_N,0.0002,58,0.0,0
+estu_privado_libertad_S,0.0002,59,0.0,0
+cole_bilingue_S,0.0001,60,0.0,0
+fami_educacionmadre__no_sabe,0.0001,61,0.0,0
+estu_tipodocumento_NES,0.0001,62,0.0,0
+cole_jornada_MAÑANA,0.0001,63,-0.0622,1
+estu_reside_mcpio_colegio_No,0.0001,64,0.0,0
+estu_reside_mcpio_colegio_Si,0.0001,65,0.0,0
+estu_nacionalidad_VENEZUELA,0.0,66,0.0,0
+estu_nacionalidad_COLOMBIA,0.0,67,0.0,0
+fami_educacionpadre__no_aplica,0.0,68,0.0,0
+edad_imputada,0.0,69,0.0,0
+estu_tipodocumento_PEP,0.0,70,0.0,0
+estu_tipodocumento_OTRO,0.0,71,0.0,0
+cole_calendario_OTRO,0.0,72,0.0,0
+estu_nacionalidad_OTRO,0.0,73,0.0,0
+cole_calendario_B,0.0,74,0.0,0
+cole_calendario_A,0.0,75,0.0,0
+estu_tipodocumento_CE,0.0,76,0.0,0
+cole_jornada_TARDE,0.0,77,0.0,0
