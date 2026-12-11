@@ -58,10 +58,24 @@ def _tabla_de_resultados(busqueda) -> pd.DataFrame:
     return tabla.sort_values("roc_auc_media", ascending=False).reset_index(drop=True)
 
 
+def _valor_nativo(valor):
+    """Convierte un valor de pandas o numpy a su tipo nativo de Python.
+
+    Los enteros que pandas haya promovido a decimal (8.0) vuelven a ser
+    enteros, porque scikit-learn exige ese tipo en parámetros como
+    ``max_depth``.
+    """
+    if isinstance(valor, np.generic):
+        valor = valor.item()
+    if isinstance(valor, float) and valor.is_integer():
+        return int(valor)
+    return valor
+
+
 def mejores_parametros(tabla: pd.DataFrame) -> Dict[str, object]:
-    """Hiperparámetros de la mejor combinación, con tipos nativos de Python."""
-    columnas = [c for c in tabla.columns if c not in ("roc_auc_media", "roc_auc_desv", "pr_auc_media", "segundos_por_ajuste")]
-    return {columna: (valor.item() if isinstance(valor, np.generic) else valor) for columna, valor in tabla.iloc[0][columnas].items()}
+    """Hiperparámetros de la mejor combinación (primera fila), con tipos nativos."""
+    resultados = ("roc_auc_media", "roc_auc_desv", "pr_auc_media", "segundos_por_ajuste")
+    return {columna: _valor_nativo(tabla[columna].iloc[0]) for columna in tabla.columns if columna not in resultados}
 
 
 def buscar_en_rejilla(
