@@ -1,0 +1,173 @@
+schema: '2.0'
+stages:
+  carga:
+    cmd: python scripts/data_acquisition/main.py
+    deps:
+    - path: scripts/data_acquisition/main.py
+      hash: md5
+      md5: e0003d16ff2f86f2637fac6b7bc3d76b
+      size: 3707
+    - path: src/saber11/database/carga.py
+      hash: md5
+      md5: 83bfd023983f0d5d8ed52bc2be0d54c4
+      size: 15615
+    outs:
+    - path: data/raw/saber11_20224_d7.csv
+      hash: md5
+      md5: bee4edd1faf5ce2cb54194efc84f983d
+      size: 45498134
+    - path: data/raw/saber11_20224_d7.meta.json
+      hash: md5
+      md5: 6975abf34ba927dcfd2bd264a4210919
+      size: 490
+  preprocesamiento:
+    cmd: python scripts/preprocessing/main.py
+    deps:
+    - path: data/raw/saber11_20224_d7.csv
+      hash: md5
+      md5: bee4edd1faf5ce2cb54194efc84f983d
+      size: 45498134
+    - path: scripts/preprocessing/main.py
+      hash: md5
+      md5: 0c3c257fd8f3c6dde6cc8c404d79bcf9
+      size: 3457
+    - path: src/saber11/preprocessing/almacenamiento.py
+      hash: md5
+      md5: 059f1822b12cf01ab0e8b42b2355b5bf
+      size: 1830
+    - path: src/saber11/preprocessing/limpieza.py
+      hash: md5
+      md5: 5503c91fb36e007b77b88bff4e7a416f
+      size: 15555
+    outs:
+    - path: data/processed/saber11_20224_d7_procesado.csv
+      hash: md5
+      md5: 5419196c170dae2adbf1cdc4f319f1c3
+      size: 12790896
+    - path: data/processed/saber11_20224_d7_procesado.meta.json
+      hash: md5
+      md5: 891139c9a9e8e430882968fc7ed78de2
+      size: 1221
+  analisis_exploratorio:
+    cmd: python scripts/eda/main.py
+    deps:
+    - path: data/processed/saber11_20224_d7_procesado.csv
+      hash: md5
+      md5: 5419196c170dae2adbf1cdc4f319f1c3
+      size: 12790896
+    - path: data/raw/saber11_20224_d7.csv
+      hash: md5
+      md5: bee4edd1faf5ce2cb54194efc84f983d
+      size: 45498134
+    - path: scripts/eda/main.py
+      hash: md5
+      md5: ded7b1297a60f1c70801aad9acf38d95
+      size: 4669
+    - path: src/saber11/eda
+      hash: md5
+      md5: 6d07502b913a25a1996acb9ee572b352.dir
+      size: 30305
+      nfiles: 3
+    - path: src/saber11/visualization/graficos.py
+      hash: md5
+      md5: 9947d9887250e0f48def98d8273d4a46
+      size: 19597
+    outs:
+    - path: docs/data/figuras
+      hash: md5
+      md5: 219390c2d840a9d50dec891b5f1528a1.dir
+      size: 1338151
+      nfiles: 14
+    - path: docs/data/tablas
+      hash: md5
+      md5: d81648f1afafcc0be7ebb14eaf869185.dir
+      size: 23022
+      nfiles: 22
+  modelamiento:
+    cmd: python scripts/training/main.py
+    deps:
+    - path: data/processed/saber11_20224_d7_procesado.csv
+      hash: md5
+      md5: 5419196c170dae2adbf1cdc4f319f1c3
+      size: 12790896
+    - path: scripts/training/main.py
+      hash: md5
+      md5: e0894d5b895dc8ecb11e343ef022c318
+      size: 14801
+    - path: src/saber11/evaluation/metricas.py
+      hash: md5
+      md5: 3d29c2a409ae087159dcb3c0d73c487c
+      size: 8498
+    - path: src/saber11/evaluation/validacion.py
+      hash: md5
+      md5: 7b84a4ad4389a29bfc1bcb17ed561f2f
+      size: 3466
+    - path: src/saber11/models
+      hash: md5
+      md5: 8a2c8f0cf72355bffeb66367b842c93c.dir
+      size: 6046
+      nfiles: 3
+    - path: src/saber11/preprocessing/caracteristicas.py
+      hash: md5
+      md5: 4bf57fbb801fff313242070732615cf9
+      size: 12529
+    - path: src/saber11/preprocessing/seleccion.py
+      hash: md5
+      md5: 4d7057e7163f3d6609de03db439b66cc
+      size: 8129
+    - path: src/saber11/training
+      hash: md5
+      md5: ed45022f66e5e6ecba22f3bfd4164ff1.dir
+      size: 16760
+      nfiles: 6
+    outs:
+    - path: docs/modeling/tablas/05_mejores_parametros.json
+      hash: md5
+      md5: 80dc73559a3dce1be303c60949736b29
+      size: 419
+    - path: models/modelo_final.joblib
+      hash: md5
+      md5: 1c03e70fe347ba78c8a8181b266d0d42
+      size: 486285
+    - path: models/modelo_final.json
+      hash: md5
+      md5: b764cdae12a2613a54f7d18edd18e41a
+      size: 2266
+  evaluacion:
+    cmd: python scripts/evaluation/main.py
+    deps:
+    - path: data/processed/saber11_20224_d7_procesado.csv
+      hash: md5
+      md5: 5419196c170dae2adbf1cdc4f319f1c3
+      size: 12790896
+    - path: models/modelo_final.joblib
+      hash: md5
+      md5: 1c03e70fe347ba78c8a8181b266d0d42
+      size: 486285
+    - path: models/modelo_final.json
+      hash: md5
+      md5: b764cdae12a2613a54f7d18edd18e41a
+      size: 2266
+    - path: scripts/evaluation/main.py
+      hash: md5
+      md5: 5df6ca2b1d39fb408afd9a15ce612721
+      size: 11951
+    - path: src/saber11/evaluation
+      hash: md5
+      md5: 6979b709e93adaf273a35681f435a1a7.dir
+      size: 16089
+      nfiles: 4
+    - path: src/saber11/visualization/graficos_modelos.py
+      hash: md5
+      md5: 9ec5e3f61e79e6ff15841d689a2cfff9
+      size: 11802
+    outs:
+    - path: docs/modeling/figuras
+      hash: md5
+      md5: 429c38a43f1ac6e3812bb53a99079326.dir
+      size: 488189
+      nfiles: 7
+    - path: docs/modeling/tablas/07_resumen_prueba.json
+      hash: md5
+      md5: f177fd382d4892905f1618e09fd0ce76
+      size: 517

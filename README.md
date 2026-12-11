@@ -20,9 +20,23 @@ El proyecto construye un modelo de clasificación que estima, con la informació
 | --- | --- | --- |
 | 1. Entendimiento del negocio y carga de datos | [Marco de proyecto](docs/business_understanding/project_charter.md) · [Diccionario de datos](docs/data/data_dictionary.md) · [Código de carga](scripts/data_acquisition/) | Entregada |
 | 2. Preprocesamiento y análisis exploratorio | [Reporte de datos](docs/data/data_summary.md) · [Definición de los datos](docs/data/data_definition.md) · [Código de preprocesamiento](scripts/preprocessing/) · [Código de análisis exploratorio](scripts/eda/) | Entregada |
-| 3. Modelamiento y extracción de características | `docs/modeling/`, `scripts/training/` | Pendiente |
+| 3. Modelamiento y extracción de características | [Reporte de línea base](docs/modeling/baseline_models.md) · [Reporte del modelo final](docs/modeling/model_report.md) · [Código de modelamiento](scripts/training/) · [Código de evaluación](scripts/evaluation/) | Entregada |
 | 4. Despliegue | `docs/deployment/` | Pendiente |
-| 5. Evaluación y entrega final | `docs/acceptance/`, `scripts/evaluation/` | Pendiente |
+| 5. Evaluación y entrega final | `docs/acceptance/` | Pendiente |
+
+### Resultados de la fase 3
+
+Evaluación sobre 10.713 estudiantes de 1.833 colegios que el modelo no vio:
+
+| Modelo | ROC-AUC | *Recall* | Precisión | Estudiantes marcados |
+| --- | --- | --- | --- | --- |
+| Regla: estrato 1 o sin estrato | 0,554 | 0,388 | 0,313 | 30,6 % |
+| Línea base: regresión logística | 0,771 | 0,705 | 0,432 | 40,3 % |
+| **Modelo final: *gradient boosting*** | **0,788** | **0,690** | **0,460** | **37,1 %** |
+
+- El modelo final usa 18 variables y casi duplica la cobertura de la regla por estrato con mejor precisión.
+- Sus probabilidades están bien calibradas y responde en cerca de 0,1 segundos por estudiante.
+- Cumple 5 de los 7 criterios de éxito. No cumple dos: el *recall* queda un punto por debajo de la meta de 0,70 y la brecha de *recall* entre zona rural (0,85) y urbana (0,64) supera el límite fijado. Ambos se analizan en el [reporte del modelo final](docs/modeling/model_report.md).
 
 ### Hallazgos de la fase 2
 
@@ -30,8 +44,6 @@ El proyecto construye un modelo de clasificación que estima, con la informació
 - No responder el cuestionario socioeconómico es una señal de riesgo: la tasa de bajo desempeño sube de 24 % a cerca de 40 %. Por eso los faltantes se conservan como una categoría propia.
 - Las variables más asociadas con el bajo desempeño son la edad, la jornada, el departamento, la educación de la madre y los bienes del hogar. Ninguna basta por sí sola.
 - Una quinta parte de la variabilidad del objetivo ocurre entre colegios, así que los datos se parten por colegio para evaluar el modelo en instituciones que no ha visto.
-
-El análisis completo está en el [reporte de datos](docs/data/data_summary.md).
 
 ## Cómo reproducir
 
@@ -43,7 +55,9 @@ cd mlds6-saber11
 pip install -e .
 python scripts/data_acquisition/main.py   # 1. descarga los datos de datos.gov.co (cerca de un minuto)
 python scripts/preprocessing/main.py      # 2. limpia, transforma y parte los datos
-python scripts/eda/main.py                # 3. genera las figuras y tablas del reporte
+python scripts/eda/main.py                # 3. genera las figuras y tablas del reporte de datos
+python scripts/training/main.py           # 4. compara modelos y entrena el modelo final (cerca de 25 minutos)
+python scripts/evaluation/main.py         # 5. evalúa el modelo final en la partición de prueba
 ```
 
 | Paso | Resultado |
@@ -51,30 +65,57 @@ python scripts/eda/main.py                # 3. genera las figuras y tablas del r
 | 1. Carga | `data/raw/saber11_20224_d7.csv`: 53.407 estudiantes y 51 columnas una vez quitados los duplicados de la fuente |
 | 2. Preprocesamiento | `data/processed/saber11_20224_d7_procesado.csv`: 53.380 estudiantes y 33 columnas, sin faltantes |
 | 3. Análisis exploratorio | 14 figuras en `docs/data/figuras/` y 21 tablas en `docs/data/tablas/` |
+| 4. Modelamiento | Tablas de cada experimento en `docs/modeling/tablas/` y modelo final en `models/` |
+| 5. Evaluación | Tablas `07_*` y 7 figuras en `docs/modeling/figuras/` |
 
-Cada paso está documentado con sus salidas en un notebook ejecutado:
+El modelamiento se puede ejecutar por etapas con `--etapa` (`linea_base`, `caracteristicas`, `seleccion`, `modelos`, `ajuste`, `final`).
+
+Cada fase está documentada con sus salidas en un notebook ejecutado:
 
 - [`scripts/data_acquisition/carga_de_datos.ipynb`](scripts/data_acquisition/carga_de_datos.ipynb)
-- [`scripts/eda/analisis_exploratorio.ipynb`](scripts/eda/analisis_exploratorio.ipynb) (preprocesamiento y análisis exploratorio)
+- [`scripts/eda/analisis_exploratorio.ipynb`](scripts/eda/analisis_exploratorio.ipynb)
+- [`scripts/training/modelamiento.ipynb`](scripts/training/modelamiento.ipynb)
 
-Para ejecutar las pruebas automáticas:
+### Herramientas opcionales
 
 ```bash
-pip install -e ".[dev]"
+pip install -e ".[dev]"            # pruebas automáticas
 pytest
+
+pip install -e ".[tuberia]"        # tubería reproducible con DVC
+dvc status                         # ¿los datos y el modelo corresponden al código actual?
+dvc repro                          # ejecuta solo las etapas desactualizadas
+
+pip install -e ".[experimentos]"   # registro de experimentos en MLflow
+python scripts/training/main.py --mlflow
+mlflow ui --backend-store-uri sqlite:///mlflow.db
+```
+
+### Usar el modelo entrenado
+
+```python
+from saber11.training.final import cargar_modelo
+
+final = cargar_modelo("models")
+probabilidad = final.probabilidad(estudiantes)   # probabilidad de bajo desempeño
+alerta = final.alerta(estudiantes)               # 1 si supera el umbral de operación
 ```
 
 ## Estructura del repositorio
 
 * `src`: código del proyecto en Python, como el paquete instalable `saber11`.
   * `src/saber11/database`: adquisición y carga de datos.
-  * `src/saber11/preprocessing`: limpieza, transformación, partición y manejo de faltantes.
+  * `src/saber11/preprocessing`: limpieza, extracción y selección de características.
   * `src/saber11/eda`: estadísticas descriptivas y medidas de asociación.
+  * `src/saber11/models`: modelos de referencia y catálogo de modelos.
+  * `src/saber11/training`: comparación de experimentos, ajuste de hiperparámetros y modelo final.
+  * `src/saber11/evaluation`: métricas, validación cruzada por colegio y evaluación en prueba.
   * `src/saber11/visualization`: gráficas.
 * `scripts`: scripts y notebooks que se ejecutan en cada fase.
-* `docs`: documentos definidos en la metodología, uno por fase. `docs/data/figuras` y `docs/data/tablas` contienen los resultados del análisis exploratorio.
-* `tests`: pruebas automáticas del preprocesamiento y de las estadísticas.
-* `data`: datos descargados y procesados. No se versiona en Git; se regenera con los scripts.
+* `docs`: documentos definidos en la metodología, uno por fase, con sus figuras y tablas.
+* `tests`: pruebas automáticas.
+* `dvc.yaml` y `dvc.lock`: tubería reproducible y huella de cada insumo y resultado.
+* `data` y `models`: datos y modelo entrenado. No se versionan en Git; se regeneran con los scripts.
 * `pyproject.toml`: definición del paquete y sus dependencias.
 
 ## Licencia de los datos
