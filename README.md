@@ -36,7 +36,7 @@ Evaluación sobre 10.713 estudiantes de 1.833 colegios que el modelo no vio:
 
 - El modelo final usa 18 variables y casi duplica la cobertura de la regla por estrato con mejor precisión.
 - Sus probabilidades están bien calibradas y responde en cerca de 0,1 segundos por estudiante.
-- Cumple 5 de los 7 criterios de éxito. No cumple dos: el *recall* queda un punto por debajo de la meta de 0,70 y la brecha de *recall* entre zona rural (0,85) y urbana (0,64) supera el límite fijado. Ambos se analizan en el [reporte del modelo final](docs/modeling/model_report.md).
+- De los 7 criterios de éxito del marco de proyecto cumple 4, uno en parte y uno no; el de despliegue se mide en la fase 4. El *recall* queda un punto por debajo de la meta de 0,70 y el modelo supera a la línea base en precisión pero no en *recall*. La brecha de *recall* entre zona rural (0,85) y urbana (0,64) se revisó y persiste. Todo se analiza en el [reporte del modelo final](docs/modeling/model_report.md).
 
 ### Hallazgos de la fase 2
 

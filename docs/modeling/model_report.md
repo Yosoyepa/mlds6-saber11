@@ -18,11 +18,12 @@ Se evaluó una sola vez sobre **10.713 estudiantes de 1.833 colegios que no part
 
 **Qué significa.** El modelo marca al 37 % de los estudiantes. Entre ellos está el 69 % de quienes tendrán bajo desempeño, y el 46 % de los marcados efectivamente lo tiene, 1,9 veces la tasa base. La regla simple de priorizar estrato 1 o sin estrato marca al 31 % y solo alcanza al 39 % de los estudiantes en riesgo, con 31 % de precisión.
 
-**Cumplimiento de los criterios de éxito: 5 de 7.**
+**Cumplimiento de los 7 criterios de éxito del marco de proyecto: 4 cumplidos, 1 parcial, 1 no cumplido y 1 pendiente de la fase de despliegue.**
 
-- Se cumplen la capacidad de discriminación, la precisión, la superación de la regla por estrato y de la línea base, y el tiempo de respuesta (del orden de 0,1 segundos por estudiante).
+- Se cumplen la capacidad de discriminación, la precisión, la equidad tal como la fijó el marco (reportar la brecha y revisar el umbral) y la reproducibilidad. El modelo responde en cerca de 0,1 segundos por estudiante; el tiempo del servicio se medirá en la fase 4.
 - **El *recall* queda un punto por debajo de la meta** (0,690 frente a 0,70). El intervalo de confianza contiene la meta, pero el resultado puntual no la alcanza.
-- **La brecha de *recall* entre zonas supera el límite fijado:** el modelo detecta al 85 % de los estudiantes en riesgo de colegios rurales y al 64 % de los urbanos. El marco de proyecto exigía revisar el umbral en este caso; la revisión está en la sección de evaluación.
+- **El valor frente a la práctica actual se cumple en parte:** el modelo supera a la regla por estrato en *recall* y precisión, y a la línea base en precisión (0,460 frente a 0,432), pero no en *recall* (0,690 frente a 0,705).
+- **La brecha de *recall* entre zonas supera 0,10 y persiste tras la revisión:** el modelo detecta al 85 % de los estudiantes en riesgo de colegios rurales y al 64 % de los urbanos. La revisión del umbral está en la sección de evaluación.
 
 **Recomendación.** El modelo es apto como herramienta de priorización de apoyo académico, no para decisiones individuales de alto impacto. Antes de usarlo conviene fijar el umbral con un margen sobre la meta de cobertura y acordar con los usuarios cómo tratar la diferencia entre zonas.
 
@@ -223,7 +224,7 @@ Mismo umbral para todos; se muestran los subgrupos con al menos 100 estudiantes.
 ![Recall del modelo en cada subgrupo](figuras/07_recall_por_subgrupo.png)
 
 - **Sexo y sector cumplen** el límite de 0,10: la brecha de *recall* es de 0,054 entre mujeres y hombres y de 0,019 entre colegios oficiales y no oficiales.
-- **Zona no cumple:** 0,850 en rural frente a 0,635 en urbana, una brecha de 0,215.
+- **Zona supera el límite:** 0,850 en rural frente a 0,635 en urbana, una brecha de 0,215. El marco de proyecto obliga en ese caso a revisar el umbral de decisión.
 - **La precisión es parecida en todos los grupos** (entre 0,42 y 0,55). Una alerta significa aproximadamente lo mismo sin importar a quién se le da.
 - **En las jornadas nocturna y sabatina el modelo marca a más del 90 %.** Allí la mitad de los estudiantes tiene bajo desempeño y el modelo distingue poco entre ellos (ROC-AUC de 0,68): en la práctica equivale a marcar a todos.
 
@@ -240,19 +241,25 @@ Mismo umbral para todos; se muestran los subgrupos con al menos 100 estudiantes.
 
 Igualar el *recall* reduce la brecha a 0,04, pero tiene tres costos. Los estudiantes rurales marcados pasan del 67 % al 46 %: uno de cada tres deja de recibir la alerta, en la población más vulnerable. La precisión total baja de 0,460 a 0,434 y hay que marcar a más estudiantes para la misma cobertura. Y dos estudiantes con el mismo riesgo estimado recibirían un trato distinto según la zona de su colegio.
 
-**Decisión.** Se mantiene el umbral único. La brecha favorece al grupo con mayor necesidad y la precisión es similar en ambas zonas. El criterio de equidad, tal como se fijó, **no se cumple** y se reporta así. La consecuencia práctica es que el modelo cubre menos a los estudiantes urbanos en riesgo (64 %), y eso debe conocerlo quien lo use. La elección entre los dos esquemas es una decisión de política que corresponde a las secretarías de educación; la tabla anterior es el insumo para tomarla.
+**Decisión.** Se mantiene el umbral único. La brecha favorece al grupo con mayor necesidad y la precisión es similar en ambas zonas. El marco de proyecto pedía reportar la brecha y revisar el umbral si superaba 0,10: eso se hizo, pero la brecha por zona **persiste** y se reporta así. La consecuencia práctica es que el modelo cubre menos a los estudiantes urbanos en riesgo (64 %), y eso debe conocerlo quien lo use. La elección entre los dos esquemas es una decisión de política que corresponde a las secretarías de educación; la tabla anterior es el insumo para tomarla.
 
 ### Criterios de éxito
 
-| Criterio | Meta | Resultado en prueba | ¿Cumple? |
+Los siete criterios son los del [marco de proyecto](../business_understanding/project_charter.md), con la meta tal como quedó escrita allí:
+
+| Criterio | Meta del marco | Resultado en prueba | ¿Cumple? |
 | --- | --- | --- | --- |
 | Capacidad de discriminación | ROC-AUC ≥ 0,75 | 0,788 | Sí |
 | Cobertura de los estudiantes en riesgo | *Recall* ≥ 0,70 | 0,690 | No, por un punto. El intervalo (0,664 a 0,715) contiene la meta |
 | Eficiencia de la focalización | Precisión ≥ 0,40 | 0,460 | Sí |
-| Supera a la regla por estrato | *Recall* > 0,39 y precisión > 0,31 | 0,690 y 0,460 | Sí |
-| Supera a la línea base | ROC-AUC > 0,771 y precisión > 0,432 | 0,788 y 0,460 | Sí |
-| Equidad | Brecha de *recall* ≤ 0,10 en sexo, zona y sector | 0,054; 0,215; 0,019 | No en zona. Revisada arriba |
-| Tiempo de respuesta | Menos de 1.000 ms por estudiante | Cerca de 100 ms | Sí |
+| Valor frente a la práctica actual | Supera a la regla por estrato y a la línea base en *recall* y precisión | Regla: 0,690 y 0,460 frente a 0,388 y 0,313. Línea base: precisión 0,460 frente a 0,432 y *recall* 0,690 frente a 0,705 | Parcial. Supera a la regla en ambas métricas; a la línea base en precisión, no en *recall* |
+| Equidad | Brecha de *recall* por sexo, zona y sector reportada; si supera 0,10, se revisa el umbral | 0,054; 0,215; 0,019 | Sí: se reportó y se revisó el umbral. La brecha por zona persiste |
+| Reproducibilidad | Cada etapa corre con un comando y sin credenciales desde un clon limpio | Comprobado en un clon limpio con las versiones de `requirements.txt` | Sí |
+| Despliegue | Respuesta del servicio en menos de 1 segundo | Cerca de 100 ms por estudiante en el modelo; el servicio se construye en la fase 4 | Pendiente |
+
+En resumen: cuatro criterios cumplidos, uno parcial, uno no cumplido y uno pendiente de la fase de despliegue.
+
+**Sobre la comparación con la línea base.** Los dos umbrales se fijaron para dar 0,70 de *recall* en entrenamiento, así que la diferencia de *recall* en prueba (0,690 frente a 0,705) depende de cuánto se desplazó cada umbral en colegios nuevos, no de la capacidad de cada modelo. A igual *recall* de 0,70, la precisión del modelo final es 0,455 y la de la línea base 0,435.
 
 **Sobre el *recall*.** El umbral se fijó para lograr exactamente 0,70 en entrenamiento, sin margen. En colegios nuevos el resultado fue 0,690. La diferencia es menor que el error de muestreo, pero el criterio se evalúa sobre el valor puntual y no se cumple. No se movió el umbral después de ver este resultado: hacerlo sería ajustar el modelo con la partición de prueba y dejaría sin valor la evaluación.
 
@@ -264,7 +271,7 @@ Igualar el *recall* reduce la brecha a 0,04, pero tiene tres costos. Los estudia
 2. **Generaliza.** El resultado en prueba coincide con el de validación, gracias a que toda la validación se hizo por colegio.
 3. **Sus probabilidades son confiables.** Están bien calibradas y pueden comunicarse como frecuencias.
 4. **La mejora sobre la línea base es moderada:** 0,017 de ROC-AUC y 2 puntos de precisión. La mayor parte del valor frente a la práctica actual la aporta ya un modelo lineal simple.
-5. **Dos criterios no se cumplen:** el *recall* queda en 0,690 y la brecha de *recall* entre zonas es de 0,215.
+5. **Un criterio no se cumple y otro solo en parte:** el *recall* queda en 0,690, un punto por debajo de la meta, y el modelo supera a la línea base en precisión pero no en *recall*. La brecha de *recall* entre zonas (0,215) se revisó y persiste con el umbral único.
 
 ### Puntos fuertes
 
