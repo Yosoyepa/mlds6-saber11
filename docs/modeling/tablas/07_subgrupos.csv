@@ -1,0 +1,13 @@
+variable,categoria,estudiantes,tasa_real,roc_auc,recall,precision,tasa_alertas
+estu_genero,F,5824,0.2548,0.787,0.7136,0.462,0.3935
+estu_genero,M,4889,0.2381,0.789,0.6598,0.4577,0.3432
+cole_area_ubicacion,URBANO,9017,0.2188,0.7843,0.6351,0.4429,0.3137
+cole_area_ubicacion,RURAL,1696,0.398,0.7413,0.8504,0.5031,0.6728
+cole_naturaleza,OFICIAL,8243,0.2717,0.7628,0.6929,0.4609,0.4085
+cole_naturaleza,NO OFICIAL,2470,0.1652,0.8546,0.674,0.4561,0.2441
+cole_jornada,UNICA,2984,0.2249,0.7515,0.5961,0.4459,0.3006
+cole_jornada,MAÑANA,4160,0.2413,0.7575,0.6235,0.4221,0.3565
+cole_jornada,COMPLETA,1512,0.1184,0.8686,0.5419,0.4597,0.1396
+cole_jornada,NOCHE,486,0.5021,0.6757,0.9795,0.5347,0.9198
+cole_jornada,SABATINA,650,0.5123,0.6811,0.973,0.5455,0.9138
+cole_jornada,TARDE,921,0.2356,0.7453,0.6498,0.4172,0.367

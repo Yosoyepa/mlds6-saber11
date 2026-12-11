@@ -63,3 +63,19 @@ def test_validar_devuelve_predicciones_fuera_de_muestra():
     assert not np.isnan(resultado.probabilidades).any()
     assert len(resultado.por_particion) == val.N_PARTICIONES
     assert resultado.resumen()["roc_auc_media"] == pytest.approx(0.5)
+
+
+def test_umbrales_por_grupo_igualan_el_recall():
+    generador = np.random.default_rng(3)
+    n = 4000
+    grupo = generador.choice(["rural", "urbano"], n)
+    riesgo = np.where(grupo == "rural", 0.45, 0.2)
+    y = (generador.random(n) < riesgo).astype(int)
+    p = np.clip(riesgo + 0.25 * y + generador.normal(0, 0.15, n), 0, 1)
+    tabla = met.comparar_umbrales_por_grupo(grupo, y, p, grupo, y, p, met.umbral_para_recall(y, p))
+
+    unico, por_grupo = tabla.loc["Umbral único"], tabla.loc["Umbral por grupo"]
+    assert unico.loc["rural", "recall"] - unico.loc["urbano", "recall"] > 0.1
+    assert abs(por_grupo.loc["rural", "recall"] - por_grupo.loc["urbano", "recall"]) < 0.01
+    assert por_grupo.loc["rural", "umbral"] > por_grupo.loc["urbano", "umbral"]
+    assert unico.loc["Total", "estudiantes"] == n

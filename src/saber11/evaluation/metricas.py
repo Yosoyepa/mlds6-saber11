@@ -134,6 +134,55 @@ def metricas_por_subgrupo(
     return pd.DataFrame(filas).set_index(["variable", "categoria"])
 
 
+def comparar_umbrales_por_grupo(
+    grupo_ajuste: Sequence[str],
+    y_ajuste: Sequence[int],
+    probabilidad_ajuste: Sequence[float],
+    grupo: Sequence[str],
+    y: Sequence[int],
+    probabilidad: Sequence[float],
+    umbral_unico: float,
+    recall_objetivo: float = RECALL_OBJETIVO,
+) -> pd.DataFrame:
+    """Compara un umbral único con un umbral distinto para cada grupo.
+
+    Los umbrales por grupo se fijan, con los datos de ajuste, para que cada
+    grupo alcance por separado el *recall* objetivo; después ambos esquemas se
+    evalúan sobre los datos de evaluación. Sirve para cuantificar qué se gana
+    y qué se pierde al igualar el *recall* entre grupos.
+    """
+    grupo_ajuste, y_ajuste = np.asarray(grupo_ajuste), np.asarray(y_ajuste).astype(int)
+    probabilidad_ajuste = np.asarray(probabilidad_ajuste, dtype="float64")
+    grupo, y = np.asarray(grupo), np.asarray(y).astype(int)
+    probabilidad = np.asarray(probabilidad, dtype="float64")
+
+    umbrales = {
+        categoria: umbral_para_recall(y_ajuste[grupo_ajuste == categoria], probabilidad_ajuste[grupo_ajuste == categoria], recall_objetivo)
+        for categoria in pd.unique(grupo_ajuste)
+    }
+    umbral_por_fila = np.array([umbrales[categoria] for categoria in grupo])
+    esquemas = {"Umbral único": np.full(len(y), umbral_unico), "Umbral por grupo": umbral_por_fila}
+
+    filas = []
+    for esquema, umbral in esquemas.items():
+        marcados = probabilidad >= umbral
+        for categoria in [*umbrales, "Total"]:
+            mascara = np.ones(len(y), dtype=bool) if categoria == "Total" else grupo == categoria
+            positivos = (y == 1) & mascara
+            filas.append(
+                {
+                    "esquema": esquema,
+                    "grupo": categoria,
+                    "umbral": float("nan") if categoria == "Total" and esquema != "Umbral único" else float(umbral[mascara][0]),
+                    "estudiantes": int(mascara.sum()),
+                    "recall": float((marcados & positivos).sum() / positivos.sum()),
+                    "precision": float((marcados & positivos).sum() / (marcados & mascara).sum()),
+                    "tasa_alertas": float((marcados & mascara).sum() / mascara.sum()),
+                }
+            )
+    return pd.DataFrame(filas).set_index(["esquema", "grupo"])
+
+
 def tabla_de_calibracion(y: Sequence[int], probabilidad: Sequence[float], grupos: int = 10) -> pd.DataFrame:
     """Probabilidad media estimada frente a tasa observada, por deciles de riesgo."""
     tabla = pd.DataFrame({"y": np.asarray(y).astype(int), "p": np.asarray(probabilidad, dtype="float64")})

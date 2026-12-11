@@ -1,0 +1,23 @@
+{
+  "modelo": "Gradient boosting",
+  "umbral": 0.2543508588710381,
+  "estudiantes_prueba": 10713,
+  "colegios_prueba": 1833,
+  "tasa_base_prueba": 0.2472,
+  "metricas_prueba": {
+    "roc_auc": 0.7879,
+    "pr_auc": 0.565,
+    "brier": 0.1474,
+    "umbral": 0.2544,
+    "recall": 0.69,
+    "precision": 0.4602,
+    "f1": 0.5521,
+    "especificidad": 0.7343,
+    "tasa_alertas": 0.3706,
+    "elevacion": 1.8618
+  },
+  "tiempo_de_respuesta": {
+    "mediana_ms": 72.94,
+    "maximo_ms": 115.75
+  }
+}

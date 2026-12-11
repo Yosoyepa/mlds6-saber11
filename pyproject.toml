@@ -30,6 +30,9 @@ experimentos = [
     "mlflow",
     "sqlalchemy<2.1",
 ]
+tuberia = [
+    "dvc",
+]
 
 [tool.setuptools.packages.find]
 where = ["src/"]

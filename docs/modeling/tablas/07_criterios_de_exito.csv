@@ -1,0 +1,8 @@
+criterio,metrica,meta,resultado,cumple
+Capacidad de discriminación,ROC-AUC,>= 0.75,0.7879,Sí
+Cobertura de los estudiantes en riesgo,Recall,>= 0.7,0.69,No
+Eficiencia de la focalización,Precisión,>= 0.4,0.4602,Sí
+Supera a la regla por estrato,Recall y precisión,> 0.39 y > 0.31,0.4602,Sí
+Supera a la línea base,ROC-AUC y precisión,> 0.771 y > 0.432,0.7879,Sí
+Equidad,"Mayor brecha de recall (sexo, zona, sector)",<= 0.1,0.2153,No
+Tiempo de respuesta,Milisegundos por estudiante,< 1000,72.9353,Sí

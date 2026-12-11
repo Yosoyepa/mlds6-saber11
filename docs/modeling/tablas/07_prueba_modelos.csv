@@ -1,0 +1,5 @@
+modelo,roc_auc,pr_auc,brier,umbral,recall,precision,f1,especificidad,tasa_alertas,elevacion,precision_con_recall_070
+Ingenuo (tasa base),0.5,0.2472,0.1861,0.0,1.0,0.2472,0.3964,0.0,1.0,1.0,
+Regla: estrato 1 o sin estrato,0.5544,0.2729,0.3615,0.5,0.3882,0.3133,0.3468,0.7206,0.3063,1.2676,
+Línea base: logística one-hot,0.7713,0.5372,0.1517,0.2404,0.7047,0.432,0.5357,0.6958,0.4032,1.7479,0.4352
+Modelo final: Gradient boosting,0.7879,0.565,0.1474,0.2544,0.69,0.4602,0.5521,0.7343,0.3706,1.8618,0.4554
