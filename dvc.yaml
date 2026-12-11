@@ -1,0 +1,86 @@
+# Tubería reproducible del proyecto.
+#
+#   dvc repro          ejecuta solo las etapas cuyos insumos cambiaron
+#   dvc status         indica qué etapas están desactualizadas
+#   dvc dag            muestra el grafo de etapas
+#
+# dvc.lock guarda la huella de cada insumo y de cada resultado, de modo que se
+# puede comprobar con qué datos y qué código se obtuvo el modelo. Los datos y
+# el modelo no se suben a Git: se regeneran desde la fuente con estas etapas.
+
+stages:
+  carga:
+    desc: Descarga los resultados Saber 11 del periodo 2022-4 desde datos.gov.co.
+    cmd: python scripts/data_acquisition/main.py
+    deps:
+      - scripts/data_acquisition/main.py
+      - src/saber11/database/carga.py
+    outs:
+      - data/raw/saber11_20224_d7.csv
+      - data/raw/saber11_20224_d7.meta.json:
+          cache: false
+
+  preprocesamiento:
+    desc: Limpia, transforma y parte los datos por colegio.
+    cmd: python scripts/preprocessing/main.py
+    deps:
+      - data/raw/saber11_20224_d7.csv
+      - scripts/preprocessing/main.py
+      - src/saber11/preprocessing/limpieza.py
+      - src/saber11/preprocessing/almacenamiento.py
+    outs:
+      - data/processed/saber11_20224_d7_procesado.csv
+      - data/processed/saber11_20224_d7_procesado.meta.json:
+          cache: false
+
+  analisis_exploratorio:
+    desc: Genera las figuras y tablas del reporte de datos.
+    cmd: python scripts/eda/main.py
+    deps:
+      - data/raw/saber11_20224_d7.csv
+      - data/processed/saber11_20224_d7_procesado.csv
+      - scripts/eda/main.py
+      - src/saber11/eda
+      - src/saber11/visualization/graficos.py
+    outs:
+      - docs/data/figuras:
+          cache: false
+      - docs/data/tablas:
+          cache: false
+
+  modelamiento:
+    desc: Compara representaciones y modelos, ajusta hiperparámetros y entrena el modelo final.
+    cmd: python scripts/training/main.py
+    deps:
+      - data/processed/saber11_20224_d7_procesado.csv
+      - scripts/training/main.py
+      - src/saber11/preprocessing/caracteristicas.py
+      - src/saber11/preprocessing/seleccion.py
+      - src/saber11/models
+      - src/saber11/training
+      - src/saber11/evaluation/metricas.py
+      - src/saber11/evaluation/validacion.py
+    outs:
+      - models/modelo_final.joblib
+      - models/modelo_final.json:
+          cache: false
+    metrics:
+      - docs/modeling/tablas/05_mejores_parametros.json:
+          cache: false
+
+  evaluacion:
+    desc: Evalúa el modelo final en la partición de prueba y genera las figuras del reporte.
+    cmd: python scripts/evaluation/main.py
+    deps:
+      - data/processed/saber11_20224_d7_procesado.csv
+      - models/modelo_final.joblib
+      - models/modelo_final.json
+      - scripts/evaluation/main.py
+      - src/saber11/evaluation
+      - src/saber11/visualization/graficos_modelos.py
+    outs:
+      - docs/modeling/figuras:
+          cache: false
+    metrics:
+      - docs/modeling/tablas/07_resumen_prueba.json:
+          cache: false
