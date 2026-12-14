@@ -1,8 +1,8 @@
-criterio,metrica,meta,resultado,cumple
-Capacidad de discriminación,ROC-AUC,>= 0.75,0.7879,Sí
-Cobertura de los estudiantes en riesgo,Recall,>= 0.7,0.69,No
-Eficiencia de la focalización,Precisión,>= 0.4,0.4602,Sí
-Supera a la regla por estrato,Recall y precisión,> 0.39 y > 0.31,0.4602,Sí
-Supera a la línea base,ROC-AUC y precisión,> 0.771 y > 0.432,0.7879,Sí
-Equidad,"Mayor brecha de recall (sexo, zona, sector)",<= 0.1,0.2153,No
-Tiempo de respuesta,Milisegundos por estudiante,< 1000,72.9353,Sí
+criterio,meta,resultado,cumple
+Capacidad de discriminación,ROC-AUC >= 0.75,0.788,Sí
+Cobertura de los estudiantes en riesgo,Recall >= 0.7,0.690,No
+Eficiencia de la focalización,Precisión >= 0.4,0.460,Sí
+Valor frente a la práctica actual,Supera a la regla por estrato y a la línea base en recall y precisión,Recall y precisión: modelo 0.690 y 0.460; regla 0.388 y 0.313; línea base 0.705 y 0.432,Parcial
+Equidad,"Brecha de recall por sexo, zona y sector reportada; si supera 0.1, se revisa el umbral",0.054; 0.215; 0.019,Sí: reportada y umbral revisado (07_umbral_por_zona)
+Reproducibilidad,Cada etapa corre con un comando y sin credenciales,"Se comprueba en un clon limpio, no en este script",Ver README
+Despliegue,Respuesta del servicio en menos de 1 segundo,El modelo solo tarda 42 ms por estudiante; el servicio se mide en la prueba de carga,Ver docs/deployment

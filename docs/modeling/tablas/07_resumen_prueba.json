@@ -17,7 +17,7 @@
     "elevacion": 1.8618
   },
   "tiempo_de_respuesta": {
-    "mediana_ms": 72.94,
-    "maximo_ms": 115.75
+    "mediana_ms": 41.64,
+    "maximo_ms": 48.46
   }
 }

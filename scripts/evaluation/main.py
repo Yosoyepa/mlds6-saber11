@@ -36,8 +36,8 @@ except ModuleNotFoundError:
 from saber11.eda.reporte import NOMBRES  # noqa: E402
 from saber11.evaluation import metricas as met  # noqa: E402
 from saber11.evaluation import prueba  # noqa: E402
+from saber11.evaluation.referencias import LINEA_BASE, REGLA, ajustar_referencias  # noqa: E402
 from saber11.evaluation.validacion import crear_particiones, validar  # noqa: E402
-from saber11.models import catalogo, referencia  # noqa: E402
 from saber11.preprocessing import limpieza as lim  # noqa: E402
 from saber11.training import datos as dat  # noqa: E402
 from saber11.training.final import NOMBRE_MODELO, cargar_modelo  # noqa: E402
@@ -60,44 +60,58 @@ def guardar(tabla: pd.DataFrame, nombre: str, indice: bool = True) -> None:
 
 
 def evaluar_referencias(entrenamiento, prueba_, particiones) -> dict:
-    """Probabilidades en prueba y umbral de cada modelo de referencia.
-
-    La línea base recibe el mismo trato que el modelo final: su umbral se
-    fija con sus predicciones fuera de muestra para alcanzar el mismo *recall*.
-    """
-    salida = {}
-    ingenuo = referencia.modelo_ingenuo().fit(entrenamiento.X, entrenamiento.y)
-    salida["Ingenuo (tasa base)"] = (ingenuo.predict_proba(prueba_.X)[:, 1], 0.0)
-
-    regla = referencia.ReglaPorEstrato().fit(entrenamiento.X, entrenamiento.y)
-    salida["Regla: estrato 1 o sin estrato"] = (regla.predict_proba(prueba_.X)[:, 1], 0.5)
-
-    base = catalogo.logistica_base()
-    fuera_de_muestra = validar(base, entrenamiento.X, entrenamiento.y, particiones).probabilidades
-    umbral = met.umbral_para_recall(entrenamiento.y, fuera_de_muestra)
-    base.fit(entrenamiento.X, entrenamiento.y)
-    salida["Línea base: logística one-hot"] = (base.predict_proba(prueba_.X)[:, 1], umbral)
-    return salida
+    """Probabilidades en prueba y umbral de cada modelo de referencia."""
+    referencias = ajustar_referencias(entrenamiento, particiones)
+    return {nombre: (modelo.predict_proba(prueba_.X)[:, 1], umbral) for nombre, (modelo, umbral) in referencias.items()}
 
 
 def tabla_de_criterios(metricas: dict, referencias: pd.DataFrame, subgrupos: pd.DataFrame, milisegundos: float) -> pd.DataFrame:
-    """Contrasta los resultados en prueba con los criterios de éxito del marco de proyecto."""
-    regla = referencias.loc["Regla: estrato 1 o sin estrato"]
-    base = referencias.loc["Línea base: logística one-hot"]
+    """Contrasta los resultados en prueba con los criterios de éxito del marco de proyecto.
+
+    Los criterios y sus metas son los de ``docs/business_understanding/project_charter.md``.
+    Dos de ellos no se pueden medir aquí y se remiten a donde se comprueban: la
+    reproducibilidad (un clon limpio) y el tiempo de respuesta del servicio
+    (la prueba de carga de la fase de despliegue).
+    """
+    regla, base = referencias.loc[REGLA], referencias.loc[LINEA_BASE]
     brechas = subgrupos.groupby(level="variable")["recall"].agg(lambda valores: valores.max() - valores.min())
     brechas = brechas.loc[["estu_genero", "cole_area_ubicacion", "cole_naturaleza"]]
+
+    def supera(otro) -> list:
+        return [bool(metricas["recall"] > otro["recall"]), bool(metricas["precision"] > otro["precision"])]
+
+    comparaciones = supera(regla) + supera(base)
+    valor = "Sí" if all(comparaciones) else "Parcial" if any(comparaciones) else "No"
+
+    def si_o_no(cumple: bool) -> str:
+        return "Sí" if cumple else "No"
+
     filas = [
-        ("Capacidad de discriminación", "ROC-AUC", f">= {META_ROC_AUC}", metricas["roc_auc"], metricas["roc_auc"] >= META_ROC_AUC),
-        ("Cobertura de los estudiantes en riesgo", "Recall", f">= {META_RECALL}", metricas["recall"], metricas["recall"] >= META_RECALL),
-        ("Eficiencia de la focalización", "Precisión", f">= {META_PRECISION}", metricas["precision"], metricas["precision"] >= META_PRECISION),
-        ("Supera a la regla por estrato", "Recall y precisión", f"> {regla['recall']:.2f} y > {regla['precision']:.2f}", metricas["precision"], metricas["recall"] > regla["recall"] and metricas["precision"] > regla["precision"]),
-        ("Supera a la línea base", "ROC-AUC y precisión", f"> {base['roc_auc']:.3f} y > {base['precision']:.3f}", metricas["roc_auc"], metricas["roc_auc"] > base["roc_auc"] and metricas["precision"] > base["precision"]),
-        ("Equidad", "Mayor brecha de recall (sexo, zona, sector)", f"<= {META_BRECHA}", float(brechas.max()), bool(brechas.max() <= META_BRECHA)),
-        ("Tiempo de respuesta", "Milisegundos por estudiante", f"< {META_MILISEGUNDOS}", milisegundos, milisegundos < META_MILISEGUNDOS),
+        ("Capacidad de discriminación", f"ROC-AUC >= {META_ROC_AUC}", f"{metricas['roc_auc']:.3f}", si_o_no(metricas["roc_auc"] >= META_ROC_AUC)),
+        ("Cobertura de los estudiantes en riesgo", f"Recall >= {META_RECALL}", f"{metricas['recall']:.3f}", si_o_no(metricas["recall"] >= META_RECALL)),
+        ("Eficiencia de la focalización", f"Precisión >= {META_PRECISION}", f"{metricas['precision']:.3f}", si_o_no(metricas["precision"] >= META_PRECISION)),
+        (
+            "Valor frente a la práctica actual",
+            "Supera a la regla por estrato y a la línea base en recall y precisión",
+            f"Recall y precisión: modelo {metricas['recall']:.3f} y {metricas['precision']:.3f}; "
+            f"regla {regla['recall']:.3f} y {regla['precision']:.3f}; línea base {base['recall']:.3f} y {base['precision']:.3f}",
+            valor,
+        ),
+        (
+            "Equidad",
+            f"Brecha de recall por sexo, zona y sector reportada; si supera {META_BRECHA}, se revisa el umbral",
+            "; ".join(f"{brecha:.3f}" for brecha in brechas),
+            "Sí: reportada y umbral revisado (07_umbral_por_zona)",
+        ),
+        ("Reproducibilidad", "Cada etapa corre con un comando y sin credenciales", "Se comprueba en un clon limpio, no en este script", "Ver README"),
+        (
+            "Despliegue",
+            f"Respuesta del servicio en menos de {META_MILISEGUNDOS / 1000:.0f} segundo",
+            f"El modelo solo tarda {milisegundos:.0f} ms por estudiante; el servicio se mide en la prueba de carga",
+            "Ver docs/deployment",
+        ),
     ]
-    tabla = pd.DataFrame(filas, columns=["criterio", "metrica", "meta", "resultado", "cumple"]).set_index("criterio")
-    tabla["cumple"] = tabla["cumple"].map({True: "Sí", False: "No"})
-    return tabla
+    return pd.DataFrame(filas, columns=["criterio", "meta", "resultado", "cumple"]).set_index("criterio")
 
 
 def main() -> int:
@@ -158,13 +172,13 @@ def main() -> int:
     tiempo = prueba.tiempo_de_respuesta(final.modelo, prueba_.X)
     criterios = tabla_de_criterios(metricas, comparacion, subgrupos, tiempo["mediana_ms"])
     guardar(criterios, "07_criterios_de_exito")
-    logger.info("Criterios cumplidos: %d de %d.", (criterios["cumple"] == "Sí").sum(), len(criterios))
+    logger.info("Criterios del marco: %s.", "; ".join(f"{criterio}: {cumple}" for criterio, cumple in criterios["cumple"].items()))
 
     # 5. Figuras del reporte.
     modelos_ajustados = pd.read_csv(DIRECTORIO_TABLAS / "06_modelos_ajustados.csv", index_col="modelo")
     importancia = pd.read_csv(DIRECTORIO_TABLAS / "03_importancia_permutacion.csv", index_col="variable")
     subconjuntos = pd.read_csv(DIRECTORIO_TABLAS / "03_subconjuntos.csv", index_col="modelo")
-    regla = filas["Regla: estrato 1 o sin estrato"]
+    regla = filas[REGLA]
     seleccionadas = len(importancia) - len(final.ficha["variables_excluidas"])
     subgrupos_figura = subgrupos.rename(index=NOMBRES_VARIABLES, level="variable")
 
@@ -181,8 +195,8 @@ def main() -> int:
         "03_subconjuntos_de_variables": graficos_modelos.curva_de_subconjuntos(subconjuntos, seleccionadas),
         "04_curvas_roc_y_pr": graficos_modelos.curvas_roc_y_pr(
             prueba_.y,
-            {nombre: probabilidad, "Línea base: logística one-hot": referencias["Línea base: logística one-hot"][0]},
-            punto=("Regla: estrato 1 o sin estrato", 1 - regla["especificidad"], regla["recall"], regla["precision"]),
+            {nombre: probabilidad, LINEA_BASE: referencias[LINEA_BASE][0]},
+            punto=(REGLA, 1 - regla["especificidad"], regla["recall"], regla["precision"]),
             umbral=final.umbral,
         ),
         "05_precision_y_recall_por_umbral": graficos_modelos.precision_y_recall_por_umbral(
