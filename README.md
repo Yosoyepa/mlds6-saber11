@@ -21,8 +21,23 @@ El proyecto construye un modelo de clasificación que estima, con la informació
 | 1. Entendimiento del negocio y carga de datos | [Marco de proyecto](docs/business_understanding/project_charter.md) · [Diccionario de datos](docs/data/data_dictionary.md) · [Código de carga](scripts/data_acquisition/) | Entregada |
 | 2. Preprocesamiento y análisis exploratorio | [Reporte de datos](docs/data/data_summary.md) · [Definición de los datos](docs/data/data_definition.md) · [Código de preprocesamiento](scripts/preprocessing/) · [Código de análisis exploratorio](scripts/eda/) | Entregada |
 | 3. Modelamiento y extracción de características | [Reporte de línea base](docs/modeling/baseline_models.md) · [Reporte del modelo final](docs/modeling/model_report.md) · [Código de modelamiento](scripts/training/) · [Código de evaluación](scripts/evaluation/) | Entregada |
-| 4. Despliegue | `docs/deployment/` | Pendiente |
+| 4. Despliegue | [Documento de despliegue e infraestructura](docs/deployment/deploymentdoc.md) · [Código del servicio](src/saber11/deployment/) · [Scripts de despliegue](scripts/deployment/) · [`Dockerfile`](Dockerfile) | Entregada |
 | 5. Evaluación y entrega final | `docs/acceptance/` | Pendiente |
+
+### Resultados de la fase 4
+
+El modelo se expone como un servicio web (FastAPI) empaquetado en una imagen de Docker. Mediciones en el equipo de desarrollo, sin red de por medio:
+
+| Uso | Resultado |
+| --- | --- |
+| Un estudiante por solicitud | Mediana de 63 ms; el 95 % en menos de 0,19 s |
+| 64 clientes simultáneos | 210 solicitudes por segundo; el 95 % en menos de 0,55 s |
+| Lote de 5.000 estudiantes | Mediana de 0,44 s |
+
+- El servicio devuelve exactamente la misma probabilidad que el modelamiento para los 53.380 estudiantes de la tabla procesada.
+- Agrupar las solicitudes simultáneas en una sola llamada al modelo multiplicó por 17 la capacidad con 64 clientes (de 12 a 210 solicitudes por segundo).
+- Se comprobó en local y la imagen se construye y se prueba en la integración continua. **No hay una instancia pública en la nube**: los pasos para Google Cloud Run y Render están documentados, no ejecutados.
+- El [documento de despliegue](docs/deployment/deploymentdoc.md) cubre infraestructura, seguridad, instalación, uso, mantenimiento y costos (entre 0 y 13 USD al mes según la opción).
 
 ### Resultados de la fase 3
 
@@ -36,7 +51,7 @@ Evaluación sobre 10.713 estudiantes de 1.833 colegios que el modelo no vio:
 
 - El modelo final usa 18 variables y casi duplica la cobertura de la regla por estrato con mejor precisión.
 - Sus probabilidades están bien calibradas y responde en cerca de 0,1 segundos por estudiante.
-- De los 7 criterios de éxito del marco de proyecto cumple 4, uno en parte y uno no; el de despliegue se mide en la fase 4. El *recall* queda un punto por debajo de la meta de 0,70 y el modelo supera a la línea base en precisión pero no en *recall*. La brecha de *recall* entre zona rural (0,85) y urbana (0,64) se revisó y persiste. Todo se analiza en el [reporte del modelo final](docs/modeling/model_report.md).
+- De los 7 criterios de éxito del marco de proyecto cumple 5, uno en parte y uno no; el de despliegue se midió en la fase 4. El *recall* queda un punto por debajo de la meta de 0,70 y el modelo supera a la línea base en precisión pero no en *recall*. La brecha de *recall* entre zona rural (0,85) y urbana (0,64) se revisó y persiste. Todo se analiza en el [reporte del modelo final](docs/modeling/model_report.md).
 
 ### Hallazgos de la fase 2
 
@@ -88,10 +103,27 @@ pip install -e ".[tuberia]"        # tubería reproducible con DVC
 dvc status                         # ¿los datos y el modelo corresponden al código actual?
 dvc repro                          # ejecuta solo las etapas desactualizadas
 
+pip install -e ".[servicio]"       # servicio web (FastAPI)
+python scripts/deployment/prueba_de_carga.py
+
 pip install -e ".[experimentos]"   # registro de experimentos en MLflow
 python scripts/training/main.py --mlflow
 mlflow ui --backend-store-uri sqlite:///mlflow.db
 ```
+
+### Servir el modelo
+
+El modelo final viene en el repositorio, así que el servicio se puede arrancar sin descargar datos ni entrenar:
+
+```bash
+pip install -r requirements-servicio.txt
+pip install -e . --no-deps
+python scripts/deployment/main.py                                   # http://127.0.0.1:8000/docs
+python scripts/deployment/prueba_de_humo.py                         # comprueba el servicio
+python scripts/deployment/puntuar_archivo.py docs/deployment/ejemplos/estudiantes.csv resultado.csv
+```
+
+Con Docker: `docker build -t saber11-alerta .` y `docker run --rm -p 8000:8000 saber11-alerta`. Los detalles están en el [documento de despliegue](docs/deployment/deploymentdoc.md).
 
 ### Usar el modelo entrenado
 
@@ -112,13 +144,16 @@ alerta = final.alerta(estudiantes)               # 1 si supera el umbral de oper
   * `src/saber11/models`: modelos de referencia y catálogo de modelos.
   * `src/saber11/training`: comparación de experimentos, ajuste de hiperparámetros y modelo final.
   * `src/saber11/evaluation`: métricas, validación cruzada por colegio y evaluación en prueba.
+  * `src/saber11/deployment`: servicio web que expone el modelo.
   * `src/saber11/visualization`: gráficas.
 * `scripts`: scripts y notebooks que se ejecutan en cada fase.
 * `docs`: documentos definidos en la metodología, uno por fase, con sus figuras y tablas.
 * `tests`: pruebas automáticas.
 * `dvc.yaml` y `dvc.lock`: tubería reproducible y huella de cada insumo y resultado.
-* `data` y `models`: datos y modelo entrenado. No se versionan en Git; se regeneran con los scripts.
-* `pyproject.toml`: definición del paquete y sus dependencias. `requirements.txt` fija las versiones exactas con que se probó.
+* `data`: datos. No se versionan en Git; se regeneran con los scripts.
+* `models`: modelo final que sirve el despliegue, con su ficha.
+* `Dockerfile` y `.github/workflows/ci.yml`: imagen del servicio e integración continua.
+* `pyproject.toml`: definición del paquete y sus dependencias. `requirements.txt` y `requirements-servicio.txt` fijan las versiones exactas con que se probaron el análisis y el servicio.
 
 ## Licencia de los datos
 

@@ -18,9 +18,9 @@ Se evaluó una sola vez sobre **10.713 estudiantes de 1.833 colegios que no part
 
 **Qué significa.** El modelo marca al 37 % de los estudiantes. Entre ellos está el 69 % de quienes tendrán bajo desempeño, y el 46 % de los marcados efectivamente lo tiene, 1,9 veces la tasa base. La regla simple de priorizar estrato 1 o sin estrato marca al 31 % y solo alcanza al 39 % de los estudiantes en riesgo, con 31 % de precisión.
 
-**Cumplimiento de los 7 criterios de éxito del marco de proyecto: 4 cumplidos, 1 parcial, 1 no cumplido y 1 pendiente de la fase de despliegue.**
+**Cumplimiento de los 7 criterios de éxito del marco de proyecto: 5 cumplidos, 1 parcial y 1 no cumplido.**
 
-- Se cumplen la capacidad de discriminación, la precisión, la equidad tal como la fijó el marco (reportar la brecha y revisar el umbral) y la reproducibilidad. El modelo responde en cerca de 0,1 segundos por estudiante; el tiempo del servicio se medirá en la fase 4.
+- Se cumplen la capacidad de discriminación, la precisión, la equidad tal como la fijó el marco (reportar la brecha y revisar el umbral) la reproducibilidad y el tiempo de respuesta del servicio, medido en la fase 4 (el 95 % de las solicitudes en 0,19 segundos, en local).
 - **El *recall* queda un punto por debajo de la meta** (0,690 frente a 0,70). El intervalo de confianza contiene la meta, pero el resultado puntual no la alcanza.
 - **El valor frente a la práctica actual se cumple en parte:** el modelo supera a la regla por estrato en *recall* y precisión, y a la línea base en precisión (0,460 frente a 0,432), pero no en *recall* (0,690 frente a 0,705).
 - **La brecha de *recall* entre zonas supera 0,10 y persiste tras la revisión:** el modelo detecta al 85 % de los estudiantes en riesgo de colegios rurales y al 64 % de los urbanos. La revisión del umbral está en la sección de evaluación.
@@ -255,9 +255,9 @@ Los siete criterios son los del [marco de proyecto](../business_understanding/pr
 | Valor frente a la práctica actual | Supera a la regla por estrato y a la línea base en *recall* y precisión | Regla: 0,690 y 0,460 frente a 0,388 y 0,313. Línea base: precisión 0,460 frente a 0,432 y *recall* 0,690 frente a 0,705 | Parcial. Supera a la regla en ambas métricas; a la línea base en precisión, no en *recall* |
 | Equidad | Brecha de *recall* por sexo, zona y sector reportada; si supera 0,10, se revisa el umbral | 0,054; 0,215; 0,019 | Sí: se reportó y se revisó el umbral. La brecha por zona persiste |
 | Reproducibilidad | Cada etapa corre con un comando y sin credenciales desde un clon limpio | Comprobado en un clon limpio con las versiones de `requirements.txt` | Sí |
-| Despliegue | Respuesta del servicio en menos de 1 segundo | Cerca de 100 ms por estudiante en el modelo; el servicio se construye en la fase 4 | Pendiente |
+| Despliegue | Respuesta del servicio en menos de 1 segundo | Medido en la fase 4 con el servicio en local: el 95 % de las solicitudes en 0,19 s, y en 0,54 s con 64 clientes simultáneos ([documento de despliegue](../deployment/deploymentdoc.md)) | Sí, en mediciones locales, sin red |
 
-En resumen: cuatro criterios cumplidos, uno parcial, uno no cumplido y uno pendiente de la fase de despliegue.
+En resumen: cinco criterios cumplidos, uno parcial y uno no cumplido. El de despliegue se completó en la fase 4; los demás se evaluaron en la fase de modelamiento.
 
 **Sobre la comparación con la línea base.** Los dos umbrales se fijaron para dar 0,70 de *recall* en entrenamiento, así que la diferencia de *recall* en prueba (0,690 frente a 0,705) depende de cuánto se desplazó cada umbral en colegios nuevos, no de la capacidad de cada modelo. A igual *recall* de 0,70, la precisión del modelo final es 0,455 y la de la línea base 0,435.
 
