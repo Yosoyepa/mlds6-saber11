@@ -28,7 +28,7 @@ Las cifras de tiempo se midieron en el equipo de desarrollo, con el cliente y el
 | --- | --- |
 | Servicio en local (Windows 11, Python 3.12) | Comprobado: 29 pruebas automáticas, prueba de humo por HTTP y prueba de carga |
 | Imagen de Docker | Comprobado en GitHub Actions, que la construye, la arranca y le corre la prueba de humo en cada cambio: 153 MB, usuario sin privilegios y la probabilidad esperada para el estudiante de ejemplo. En el equipo de desarrollo no hay Docker |
-| Despliegue en la nube | Comprobado en parte. El servicio está publicado en el plan gratuito de Render: <https://saber11-alerta.onrender.com>. Desde fuera se comprobó que arranca con el modelo publicado, que responde por HTTPS y que rechaza las predicciones sin clave. **No se ha comprobado una predicción ni el tiempo de respuesta en esa instancia**, porque requiere la clave, que solo se ve en el panel de Render. Google Cloud Run quedó documentado, no ejecutado |
+| Despliegue en la nube | Comprobado. El servicio está publicado en el plan gratuito de Render: <https://saber11-alerta.onrender.com>. La prueba de humo se superó contra esa dirección el 14 de diciembre de 2026: modelo publicado, probabilidad esperada para el estudiante de ejemplo (0,2526), lote en orden, rechazo de valores desconocidos (422) y de solicitudes sin clave (401). **No se hizo una prueba de carga allí.** Google Cloud Run quedó documentado, no ejecutado |
 
 ## Infraestructura
 
@@ -288,7 +288,7 @@ gcloud run deploy saber11-alerta \
 
 `--allow-unauthenticated` deja pasar las solicitudes hasta el servicio, que es quien exige la clave. `--concurrency 80` permite que una instancia reciba varias solicitudes a la vez, que es lo que aprovecha la agrupación.
 
-**Opción D. Render.** Es la opción ejecutada en este proyecto, el 14 de diciembre de 2026, con el plan gratuito. El archivo [`render.yaml`](../../render.yaml) describe el servicio: construye la imagen desde el `Dockerfile`, usa `/listo` como comprobación de salud, fija la huella del modelo y hace que Render genere `SABER11_CLAVE_API`, de modo que la clave no se escribe en ningún archivo. En el panel de Render: *New* → *Blueprint* → elegir el repositorio → *Deploy Blueprint*. El primer despliegue tardó cerca de un minuto y no pidió medio de pago. La clave generada se consulta en la pestaña *Environment* del servicio.
+**Opción D. Render.** Es la opción ejecutada en este proyecto, el 14 de diciembre de 2026, con el plan gratuito. El archivo [`render.yaml`](../../render.yaml) describe el servicio: construye la imagen desde el `Dockerfile`, usa `/listo` como comprobación de salud, fija la huella del modelo y hace que Render genere `SABER11_CLAVE_API`, de modo que la clave no se escribe en ningún archivo. En el panel de Render: *New* → *Blueprint* → elegir el repositorio → *Deploy Blueprint*. El primer despliegue tardó cerca de un minuto y no pidió medio de pago. La prueba de humo contra la dirección pública se superó completa. La clave generada se consulta en la pestaña *Environment* del servicio.
 
 El repositorio se agregó a Render como repositorio público, sin darle acceso a la cuenta de GitHub. Por eso **los cambios no se despliegan solos**: tras subir un cambio hay que pulsar *Manual Deploy* en el panel. Para que Render despliegue cada cambio aprobado por la integración continua, como pide `render.yaml`, hay que autorizar su aplicación de GitHub sobre el repositorio.
 
@@ -473,7 +473,7 @@ El reentrenamiento completo tarda unos 25 minutos de cómputo en un portátil y 
 
 ## Limitaciones del despliegue
 
-- **La instancia pública es de demostración.** Corre en el plan gratuito de Render, con 0,1 CPU: se suspende tras 15 minutos sin uso y la primera solicitud siguiente puede tardar cerca de un minuto. Allí no se midieron predicciones; las cifras de este documento son locales.
+- **La instancia pública es de demostración.** Corre en el plan gratuito de Render, con 0,1 CPU: se suspende tras 15 minutos sin uso y la primera solicitud siguiente puede tardar cerca de un minuto. Allí solo se corrió la prueba de humo: sus dos llamadas al modelo tomaron unos 0,3 segundos cada una, sin contar la red, frente a 0,1 en local. Las cifras de capacidad de este documento son locales.
 - **Las mediciones son locales**, con cliente y servicio en la misma máquina y un procesador cuyos tiempos varían hasta el doble entre rondas.
 - **Un solo hilo de modelo por proceso.** Un lote grande retrasa hasta 1 segundo las solicitudes individuales que lleguen mientras se evalúa.
 - **Una sola clave compartida**, sin límite de solicitudes por cliente ni usuarios individuales.
