@@ -1,0 +1,4 @@
+brecha_de_recall,brecha,limite_inferior,limite_superior
+Zona: rural menos urbana,0.2228,0.1832,0.2596
+Sexo: hombres menos mujeres,-0.0873,-0.1144,-0.06
+Sector: oficial menos no oficial,0.0743,0.0077,0.1573

@@ -150,13 +150,13 @@ stages:
       size: 2266
     - path: scripts/evaluation/main.py
       hash: md5
-      md5: 5df6ca2b1d39fb408afd9a15ce612721
-      size: 11951
+      md5: 2586ed6f9934373b711fd010300da62d
+      size: 12176
     - path: src/saber11/evaluation
       hash: md5
-      md5: 6979b709e93adaf273a35681f435a1a7.dir
-      size: 16089
-      nfiles: 4
+      md5: 6048c00d72b59bc18ea643e5008ca228.dir
+      size: 27445
+      nfiles: 6
     - path: src/saber11/visualization/graficos_modelos.py
       hash: md5
       md5: 9ec5e3f61e79e6ff15841d689a2cfff9
@@ -169,5 +169,67 @@ stages:
       nfiles: 7
     - path: docs/modeling/tablas/07_resumen_prueba.json
       hash: md5
-      md5: f177fd382d4892905f1618e09fd0ce76
-      size: 517
+      md5: b7e9b6a16071ae685f16c16e62ded5af
+      size: 516
+  aceptacion:
+    cmd: python scripts/evaluation/aceptacion.py
+    deps:
+    - path: data/processed/saber11_20224_d7_procesado.csv
+      hash: md5
+      md5: 5419196c170dae2adbf1cdc4f319f1c3
+      size: 12790896
+    - path: docs/deployment/tablas/carga_individual.csv
+      hash: md5
+      md5: 089c414f85f29e97ba1892c25e5a1aad
+      size: 1228
+    - path: docs/modeling/tablas/07_subgrupos.csv
+      hash: md5
+      md5: bc67e4049e4b9046becdeb44ae57b77d
+      size: 816
+    - path: models/modelo_final.joblib
+      hash: md5
+      md5: 1c03e70fe347ba78c8a8181b266d0d42
+      size: 486285
+    - path: models/modelo_final.json
+      hash: md5
+      md5: b764cdae12a2613a54f7d18edd18e41a
+      size: 2266
+    - path: scripts/evaluation/aceptacion.py
+      hash: md5
+      md5: 7729cc43807d877a0953cd0954a6d377
+      size: 18017
+    - path: src/saber11/database/carga.py
+      hash: md5
+      md5: 83bfd023983f0d5d8ed52bc2be0d54c4
+      size: 15615
+    - path: src/saber11/evaluation
+      hash: md5
+      md5: 6048c00d72b59bc18ea643e5008ca228.dir
+      size: 27445
+      nfiles: 6
+    - path: src/saber11/preprocessing/limpieza.py
+      hash: md5
+      md5: 5503c91fb36e007b77b88bff4e7a416f
+      size: 15555
+    - path: src/saber11/visualization/graficos_aceptacion.py
+      hash: md5
+      md5: 04f9e3185857caf23cea0002105e81cc
+      size: 8179
+    outs:
+    - path: data/raw/saber11_20194_d7.csv
+      hash: md5
+      md5: 2ea3c240afee8aa0451256b3fde6c09d
+      size: 46485026
+    - path: data/raw/saber11_20224_d38.csv
+      hash: md5
+      md5: ee7f4cf60affb8a5f078c6f9d6909a71
+      size: 90845770
+    - path: docs/acceptance/figuras
+      hash: md5
+      md5: 53c120f272835d9b76603ea1d8c44de1.dir
+      size: 236377
+      nfiles: 3
+    - path: docs/acceptance/tablas/resumen.json
+      hash: md5
+      md5: 04360bd390f9e5f892ef09f154b531bd
+      size: 3935

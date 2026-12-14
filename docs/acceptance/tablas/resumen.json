@@ -1,0 +1,146 @@
+{
+  "modelo": "Gradient boosting",
+  "umbral": 0.2543508588710381,
+  "repeticiones_de_los_intervalos": 500,
+  "muestras": {
+    "prueba": {
+      "nombre": "2022 · partición de prueba (medición oficial)",
+      "periodo": "20224",
+      "digitos": [
+        "7"
+      ],
+      "colegios": 1833,
+      "estudiantes": 10713,
+      "tasa_base": 0.2472,
+      "probabilidad_media": 0.2481,
+      "roc_auc": 0.7879,
+      "pr_auc": 0.565,
+      "brier": 0.1474,
+      "recall": 0.69,
+      "precision": 0.4602,
+      "tasa_alertas": 0.3706,
+      "elevacion": 1.8618,
+      "roc_auc_inferior": 0.7742,
+      "roc_auc_superior": 0.7995,
+      "recall_inferior": 0.6642,
+      "recall_superior": 0.7153,
+      "precision_inferior": 0.4425,
+      "precision_superior": 0.4792
+    },
+    "replica": {
+      "nombre": "2022 · estudiantes nuevos, colegios no vistos",
+      "periodo": "20224",
+      "digitos": [
+        "3",
+        "8"
+      ],
+      "colegios": 1976,
+      "estudiantes": 21174,
+      "tasa_base": 0.2495,
+      "probabilidad_media": 0.2491,
+      "roc_auc": 0.7889,
+      "pr_auc": 0.5742,
+      "brier": 0.1469,
+      "recall": 0.6958,
+      "precision": 0.467,
+      "tasa_alertas": 0.3718,
+      "elevacion": 1.8716,
+      "roc_auc_inferior": 0.779,
+      "roc_auc_superior": 0.7988,
+      "recall_inferior": 0.6765,
+      "recall_superior": 0.7159,
+      "precision_inferior": 0.451,
+      "precision_superior": 0.4819
+    },
+    "colegios_conocidos": {
+      "nombre": "2022 · estudiantes nuevos, colegios conocidos",
+      "periodo": "20224",
+      "digitos": [
+        "3",
+        "8"
+      ],
+      "colegios": 7933,
+      "estudiantes": 85382,
+      "tasa_base": 0.2492,
+      "probabilidad_media": 0.2491,
+      "roc_auc": 0.7987,
+      "pr_auc": 0.586,
+      "brier": 0.1443,
+      "recall": 0.7052,
+      "precision": 0.4763,
+      "tasa_alertas": 0.369,
+      "elevacion": 1.911,
+      "roc_auc_inferior": 0.7943,
+      "roc_auc_superior": 0.8039,
+      "recall_inferior": 0.6959,
+      "recall_superior": 0.7172,
+      "precision_inferior": 0.4688,
+      "precision_superior": 0.4842
+    },
+    "anterior": {
+      "nombre": "2019 · colegios no vistos",
+      "periodo": "20194",
+      "digitos": [
+        "7"
+      ],
+      "colegios": 1836,
+      "estudiantes": 10980,
+      "tasa_base": 0.2603,
+      "probabilidad_media": 0.2645,
+      "roc_auc": 0.7978,
+      "pr_auc": 0.6021,
+      "brier": 0.1479,
+      "recall": 0.733,
+      "precision": 0.4779,
+      "tasa_alertas": 0.3993,
+      "elevacion": 1.8359,
+      "roc_auc_inferior": 0.7862,
+      "roc_auc_superior": 0.8097,
+      "recall_inferior": 0.7056,
+      "recall_superior": 0.7555,
+      "precision_inferior": 0.4579,
+      "precision_superior": 0.4973
+    },
+    "anterior_conocidos": {
+      "nombre": "2019 · colegios conocidos",
+      "periodo": "20194",
+      "digitos": [
+        "7"
+      ],
+      "colegios": 7236,
+      "estudiantes": 43555,
+      "tasa_base": 0.2646,
+      "probabilidad_media": 0.2623,
+      "roc_auc": 0.804,
+      "pr_auc": 0.612,
+      "brier": 0.1476,
+      "recall": 0.7375,
+      "precision": 0.4856,
+      "tasa_alertas": 0.4019,
+      "elevacion": 1.8352,
+      "roc_auc_inferior": 0.7982,
+      "roc_auc_superior": 0.8093,
+      "recall_inferior": 0.7247,
+      "recall_superior": 0.7486,
+      "precision_inferior": 0.4763,
+      "precision_superior": 0.4951
+    }
+  },
+  "velocidad_de_puntuacion": {
+    "20224_d7": {
+      "estudiantes": 53380,
+      "segundos": 0.61,
+      "estudiantes_por_segundo": 87349
+    },
+    "20224_d38": {
+      "estudiantes": 106556,
+      "segundos": 1.1,
+      "estudiantes_por_segundo": 96866
+    },
+    "20194_d7": {
+      "estudiantes": 54535,
+      "segundos": 0.59,
+      "estudiantes_por_segundo": 92034
+    }
+  }
+}

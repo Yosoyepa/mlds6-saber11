@@ -87,3 +87,27 @@ stages:
     metrics:
       - docs/modeling/tablas/07_resumen_prueba.json:
           cache: false
+
+  aceptacion:
+    desc: Vuelve a medir el modelo con muestras que no se usaron para construirlo (otra muestra de 2022 y el periodo 2019).
+    cmd: python scripts/evaluation/aceptacion.py
+    deps:
+      - data/processed/saber11_20224_d7_procesado.csv
+      - models/modelo_final.joblib
+      - models/modelo_final.json
+      - scripts/evaluation/aceptacion.py
+      - src/saber11/evaluation
+      - src/saber11/database/carga.py
+      - src/saber11/preprocessing/limpieza.py
+      - src/saber11/visualization/graficos_aceptacion.py
+      - docs/modeling/tablas/07_subgrupos.csv
+      - docs/deployment/tablas/carga_individual.csv
+    outs:
+      # Las muestras externas se descargan de la fuente la primera vez.
+      - data/raw/saber11_20224_d38.csv
+      - data/raw/saber11_20194_d7.csv
+      - docs/acceptance/figuras:
+          cache: false
+    metrics:
+      - docs/acceptance/tablas/resumen.json:
+          cache: false

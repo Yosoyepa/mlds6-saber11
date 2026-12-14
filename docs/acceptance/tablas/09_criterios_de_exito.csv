@@ -1,0 +1,8 @@
+criterio,meta,prueba_oficial,cumple_en_prueba,replica_independiente,cumple_en_replica
+Capacidad de discriminación,"ROC-AUC >= 0,75",0.788 (0.774 a 0.800),Sí,0.789 (0.779 a 0.799),Sí
+Cobertura de los estudiantes en riesgo,"Recall >= 0,70",0.690 (0.664 a 0.715),No,0.696 (0.676 a 0.716),No
+Eficiencia de la focalización,"Precisión >= 0,40",0.460 (0.442 a 0.479),Sí,0.467 (0.451 a 0.482),Sí
+Valor frente a la práctica actual,Supera a la regla por estrato y a la línea base en recall y precisión,modelo 0.690 y 0.460; regla 0.388 y 0.313; línea base 0.705 y 0.432,Parcial,modelo 0.696 y 0.467; regla 0.389 y 0.307; línea base 0.698 y 0.432,Parcial
+Equidad,"Brecha de recall por sexo, zona y sector reportada; si supera 0,10, se revisa el umbral",0.054; 0.215; 0.019,Sí: reportada y revisada,0.087; 0.223; 0.074,Sí: reportada
+Reproducibilidad,Cada etapa corre con un comando y sin credenciales,Comprobado en un clon limpio,Sí,No aplica,
+Despliegue,Respuesta del servicio en menos de 1 segundo,El 95 % de las solicitudes en 0.18 s con un cliente y en 0.54 s con 64 simultáneos,"Sí, en local",No aplica,
