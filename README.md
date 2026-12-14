@@ -36,7 +36,7 @@ El modelo se expone como un servicio web (FastAPI) empaquetado en una imagen de 
 
 - El servicio devuelve exactamente la misma probabilidad que el modelamiento para los 53.380 estudiantes de la tabla procesada.
 - Agrupar las solicitudes simultáneas en una sola llamada al modelo multiplicó por 17 la capacidad con 64 clientes (de 12 a 210 solicitudes por segundo).
-- Se comprobó en local y la imagen se construye y se prueba en la integración continua. **No hay una instancia pública en la nube**: los pasos para Google Cloud Run y Render están documentados, no ejecutados.
+- Se comprobó en local y la imagen se construye y se prueba en la integración continua. Hay una instancia de demostración en el plan gratuito de Render, <https://saber11-alerta.onrender.com> ([documentación interactiva](https://saber11-alerta.onrender.com/docs)): se suspende tras 15 minutos sin uso y las predicciones exigen clave. Los tiempos de esta tabla no se midieron allí.
 - El [documento de despliegue](docs/deployment/deploymentdoc.md) cubre infraestructura, seguridad, instalación, uso, mantenimiento y costos (entre 0 y 13 USD al mes según la opción).
 
 ### Resultados de la fase 3
@@ -152,7 +152,7 @@ alerta = final.alerta(estudiantes)               # 1 si supera el umbral de oper
 * `dvc.yaml` y `dvc.lock`: tubería reproducible y huella de cada insumo y resultado.
 * `data`: datos. No se versionan en Git; se regeneran con los scripts.
 * `models`: modelo final que sirve el despliegue, con su ficha.
-* `Dockerfile` y `.github/workflows/ci.yml`: imagen del servicio e integración continua.
+* `Dockerfile`, `render.yaml` y `.github/workflows/ci.yml`: imagen del servicio, despliegue en Render e integración continua.
 * `pyproject.toml`: definición del paquete y sus dependencias. `requirements.txt` y `requirements-servicio.txt` fijan las versiones exactas con que se probaron el análisis y el servicio.
 
 ## Licencia de los datos
