@@ -1,0 +1,4 @@
+estudiantes_por_solicitud,repeticiones,errores,mediana_ms,maximo_ms,estudiantes_por_segundo,kb_por_solicitud
+100,7,0,144.7,149.8,690,53.0
+1000,7,0,263.4,442.0,3800,530.8
+5000,7,0,940.5,1040.7,5320,2654.2

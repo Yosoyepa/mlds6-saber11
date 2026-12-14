@@ -1,0 +1,17 @@
+{
+  "equipo": {
+    "sistema": "Windows 11",
+    "procesador": "Intel64 Family 6 Model 170 Stepping 4, GenuineIntel",
+    "nucleos_logicos": 22,
+    "python": "3.12.10",
+    "procesos_del_servicio": 1
+  },
+  "modelo": "boosting-2026-12-11-447dff1e",
+  "segundos_por_medicion": 8.0,
+  "memoria_del_servicio": {
+    "Una llamada al modelo por solicitud": {
+      "en_reposo_mb": 191.5,
+      "tras_la_prueba_mb": 227.8
+    }
+  }
+}

@@ -1,0 +1,5 @@
+variante,clientes,solicitudes,errores,solicitudes_por_segundo,mediana_ms,p95_ms,p99_ms,maximo_ms
+Una llamada al modelo por solicitud,1,69,0,8.6,113.9,118.7,180.5,305.3
+Una llamada al modelo por solicitud,4,59,0,7.3,555.4,648.2,758.1,770.2
+Una llamada al modelo por solicitud,16,63,0,6.7,2415.0,2688.7,2720.7,2736.2
+Una llamada al modelo por solicitud,64,76,0,5.9,9357.3,12482.8,12558.8,12564.3
