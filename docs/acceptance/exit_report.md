@@ -256,11 +256,8 @@ Con un esfuerzo parecido, el modelo llega a unos 41.000 estudiantes en riesgo m�
 
 ## Presentación del proyecto
 
-- [Video de presentación](presentacion/video_proyecto_saber11.mp4), de menos de cinco minutos, con sus [subtítulos](presentacion/subtitulos.srt).
 - [Guion del video](presentacion/guion.md), con el tiempo de cada escena.
-- [Diapositivas](presentacion/diapositivas) usadas en el video.
-
-La narración del video es una voz sintética que lee el guion.
+- El video, de menos de cinco minutos, se entrega aparte: su enlace va en el formulario de entrega. La narración es una voz sintética que lee el guion.
 
 ## Agradecimientos
 

@@ -239,7 +239,7 @@ A ese ritmo, los cerca de 534.000 inscritos de un periodo completo se evalúan e
 | Evaluar un listado grande | Usar la ruta por lotes, no miles de solicitudes individuales |
 | Que un lote grande no demore las solicitudes individuales | Un lote ocupa el hilo del modelo hasta 1 segundo. Si conviven los dos usos, separar instancias o bajar `SABER11_MAXIMO_POR_LOTE` |
 
-**Criterio de despliegue del marco de proyecto.** La meta era un tiempo de respuesta menor de 1 segundo por solicitud. Se cumple en las mediciones locales: 0,19 s para el 95 % de las solicitudes individuales, 0,54 s con 64 clientes simultáneos y 0,44 s de mediana para un lote de 5.000 (0,95 s el más lento de nueve). Dos salvedades: no incluyen la red, y en una plataforma que escala a cero la primera solicitud tras un periodo sin uso espera además el arranque de la instancia, de varios segundos.
+**Criterio de despliegue del marco de proyecto.** La meta era un tiempo de respuesta menor de 1 segundo por solicitud. Se cumple en las mediciones locales: 0,18 s para el 95 % de las solicitudes individuales, 0,54 s con 64 clientes simultáneos y 0,44 s de mediana para un lote de 5.000 (0,95 s el más lento de nueve). Dos salvedades: no incluyen la red, y en una plataforma que escala a cero la primera solicitud tras un periodo sin uso espera además el arranque de la instancia, de varios segundos.
 
 ## Documentación del despliegue
 
@@ -398,7 +398,7 @@ El modelo prioriza apoyo académico; no debe usarse para negar cupos ni para dec
 
 **Cuándo reentrenar.** El desempeño real solo se conoce cuando el ICFES publica los resultados, meses después del examen. El ciclo natural es anual:
 
-1. Al publicarse un periodo nuevo, evaluar con él el modelo en servicio.
+1. Al publicarse un periodo nuevo, evaluar con él el modelo en servicio: `python scripts/evaluation/aceptacion.py --extra <AAAAP>:7` descarga la muestra y calcula las mismas métricas del [informe de salida](../acceptance/exit_report.md).
 2. Reentrenar si el ROC-AUC baja de 0,75 o el *recall* de 0,65, si cambian las categorías del cuestionario o, en todo caso, una vez al año.
 
 **Cómo publicar un modelo nuevo.**

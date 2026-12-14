@@ -22,7 +22,25 @@ El proyecto construye un modelo de clasificación que estima, con la informació
 | 2. Preprocesamiento y análisis exploratorio | [Reporte de datos](docs/data/data_summary.md) · [Definición de los datos](docs/data/data_definition.md) · [Código de preprocesamiento](scripts/preprocessing/) · [Código de análisis exploratorio](scripts/eda/) | Entregada |
 | 3. Modelamiento y extracción de características | [Reporte de línea base](docs/modeling/baseline_models.md) · [Reporte del modelo final](docs/modeling/model_report.md) · [Código de modelamiento](scripts/training/) · [Código de evaluación](scripts/evaluation/) | Entregada |
 | 4. Despliegue | [Documento de despliegue e infraestructura](docs/deployment/deploymentdoc.md) · [Código del servicio](src/saber11/deployment/) · [Scripts de despliegue](scripts/deployment/) · [`Dockerfile`](Dockerfile) | Entregada |
-| 5. Evaluación y entrega final | `docs/acceptance/` | Pendiente |
+| 5. Evaluación y entrega final | [Informe de salida](docs/acceptance/exit_report.md) · [Código de evaluación](scripts/evaluation/) · [Guion del video de presentación](docs/acceptance/presentacion/guion.md) | Entregada |
+
+### Resultados de la fase 5
+
+El modelo, congelado, se volvió a medir con estudiantes que nunca se habían descargado:
+
+| Muestra | Estudiantes | ROC-AUC | *Recall* | Precisión |
+| --- | --- | --- | --- | --- |
+| 2022 · partición de prueba (medición oficial) | 10.713 | 0,788 | 0,690 | 0,460 |
+| 2022 · estudiantes nuevos, colegios no vistos | 21.174 | 0,789 | 0,696 | 0,467 |
+| 2022 · estudiantes nuevos, colegios conocidos | 85.382 | 0,799 | 0,705 | 0,476 |
+| 2019 · colegios no vistos | 10.980 | 0,798 | 0,733 | 0,478 |
+
+- El resultado de la partición de prueba se repite con el doble de estudiantes y no se degrada con los de 2019, tres años antes del entrenamiento.
+- Los veredictos no cambian: de los 7 criterios de éxito se cumplen 5, uno en parte y uno no. El *recall* queda en 0,69 a 0,70 y la línea base lo iguala, aunque marcando a más estudiantes.
+- Cuatro de cada diez errores son estudiantes a menos de 20 puntos del corte de 210.
+- La brecha de *recall* entre zona rural (0,86) y urbana (0,64) se confirma, y aparece una entre mujeres (0,73) y hombres (0,64).
+- El [informe de salida](docs/acceptance/exit_report.md) interpreta los resultados y detalla limitaciones, mejoras y lecciones aprendidas.
+- El video de presentación sigue este [guion](docs/acceptance/presentacion/guion.md) y se entrega aparte, por enlace.
 
 ### Resultados de la fase 4
 
@@ -73,6 +91,7 @@ python scripts/preprocessing/main.py      # 2. limpia, transforma y parte los da
 python scripts/eda/main.py                # 3. genera las figuras y tablas del reporte de datos
 python scripts/training/main.py           # 4. compara modelos y entrena el modelo final (cerca de 25 minutos)
 python scripts/evaluation/main.py         # 5. evalúa el modelo final en la partición de prueba
+python scripts/evaluation/aceptacion.py   # 6. lo vuelve a medir con muestras nuevas de 2022 y de 2019 (descarga cerca de 140 MB)
 ```
 
 | Paso | Resultado |
@@ -82,6 +101,7 @@ python scripts/evaluation/main.py         # 5. evalúa el modelo final en la par
 | 3. Análisis exploratorio | 14 figuras en `docs/data/figuras/` y 21 tablas en `docs/data/tablas/` |
 | 4. Modelamiento | Tablas de cada experimento en `docs/modeling/tablas/` y modelo final en `models/` |
 | 5. Evaluación | Tablas `07_*` y 7 figuras en `docs/modeling/figuras/` |
+| 6. Aceptación | 9 tablas y un resumen en `docs/acceptance/tablas/`, y 3 figuras en `docs/acceptance/figuras/` |
 
 Los resultados del repositorio se obtuvieron con Python 3.12 y las versiones de [`requirements.txt`](requirements.txt). Para reconstruir exactamente ese entorno, reemplace `pip install -e .` por `pip install -r requirements.txt` seguido de `pip install -e . --no-deps`.
 
@@ -147,7 +167,7 @@ alerta = final.alerta(estudiantes)               # 1 si supera el umbral de oper
   * `src/saber11/deployment`: servicio web que expone el modelo.
   * `src/saber11/visualization`: gráficas.
 * `scripts`: scripts y notebooks que se ejecutan en cada fase.
-* `docs`: documentos definidos en la metodología, uno por fase, con sus figuras y tablas.
+* `docs`: documentos definidos en la metodología, uno por fase, con sus figuras y tablas. En `docs/acceptance/presentacion` está el guion del video del proyecto.
 * `tests`: pruebas automáticas.
 * `dvc.yaml` y `dvc.lock`: tubería reproducible y huella de cada insumo y resultado.
 * `data`: datos. No se versionan en Git; se regeneran con los scripts.

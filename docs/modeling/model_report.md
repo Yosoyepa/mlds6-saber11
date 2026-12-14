@@ -255,9 +255,9 @@ Los siete criterios son los del [marco de proyecto](../business_understanding/pr
 | Valor frente a la práctica actual | Supera a la regla por estrato y a la línea base en *recall* y precisión | Regla: 0,690 y 0,460 frente a 0,388 y 0,313. Línea base: precisión 0,460 frente a 0,432 y *recall* 0,690 frente a 0,705 | Parcial. Supera a la regla en ambas métricas; a la línea base en precisión, no en *recall* |
 | Equidad | Brecha de *recall* por sexo, zona y sector reportada; si supera 0,10, se revisa el umbral | 0,054; 0,215; 0,019 | Sí: se reportó y se revisó el umbral. La brecha por zona persiste |
 | Reproducibilidad | Cada etapa corre con un comando y sin credenciales desde un clon limpio | Comprobado en un clon limpio con las versiones de `requirements.txt` | Sí |
-| Despliegue | Respuesta del servicio en menos de 1 segundo | Medido en la fase 4 con el servicio en local: el 95 % de las solicitudes en 0,19 s, y en 0,54 s con 64 clientes simultáneos ([documento de despliegue](../deployment/deploymentdoc.md)) | Sí, en mediciones locales, sin red |
+| Despliegue | Respuesta del servicio en menos de 1 segundo | Medido en la fase 4 con el servicio en local: el 95 % de las solicitudes en 0,18 s, y en 0,54 s con 64 clientes simultáneos ([documento de despliegue](../deployment/deploymentdoc.md)) | Sí, en mediciones locales, sin red |
 
-En resumen: cinco criterios cumplidos, uno parcial y uno no cumplido. El de despliegue se completó en la fase 4; los demás se evaluaron en la fase de modelamiento.
+En resumen: cinco criterios cumplidos, uno parcial y uno no cumplido. El de despliegue se completó en la fase 4; los demás se evaluaron en la fase de modelamiento. En la fase 5 el modelo se volvió a medir con 21.174 estudiantes nuevos en colegios no vistos y ningún veredicto cambió ([informe de salida](../acceptance/exit_report.md)).
 
 **Sobre la comparación con la línea base.** Los dos umbrales se fijaron para dar 0,70 de *recall* en entrenamiento, así que la diferencia de *recall* en prueba (0,690 frente a 0,705) depende de cuánto se desplazó cada umbral en colegios nuevos, no de la capacidad de cada modelo. A igual *recall* de 0,70, la precisión del modelo final es 0,455 y la de la línea base 0,435.
 
