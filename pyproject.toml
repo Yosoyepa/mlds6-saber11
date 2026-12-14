@@ -25,6 +25,12 @@ notebooks = [
 ]
 dev = [
     "pytest",
+    "httpx2",
+]
+servicio = [
+    "fastapi",
+    "uvicorn",
+    "pydantic>=2",
 ]
 experimentos = [
     "mlflow",
