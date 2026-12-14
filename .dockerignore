@@ -1,0 +1,21 @@
+# La imagen se construye con una lista cerrada de archivos: todo lo demás
+# (datos, notebooks, documentación, entorno virtual, historial de Git) queda
+# fuera del contexto de construcción.
+*
+
+!requirements-servicio.txt
+!pyproject.toml
+!README.md
+!src/
+!models/
+!scripts/
+
+models/*
+!models/modelo_final.joblib
+!models/modelo_final.json
+
+scripts/*
+!scripts/deployment/
+
+**/__pycache__/
+**/*.egg-info/

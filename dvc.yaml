@@ -61,7 +61,10 @@ stages:
       - src/saber11/evaluation/metricas.py
       - src/saber11/evaluation/validacion.py
     outs:
-      - models/modelo_final.joblib
+      # El modelo final se versiona en Git (lo necesita la imagen de despliegue);
+      # DVC solo vigila su huella.
+      - models/modelo_final.joblib:
+          cache: false
       - models/modelo_final.json:
           cache: false
     metrics:

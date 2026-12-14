@@ -14,9 +14,13 @@ credentials*
 data/**
 !data/README.md
 
-# Modelos entrenados: se regeneran con scripts/training/main.py
+# Modelos: solo se versiona el modelo final que sirve el despliegue (0,5 MB),
+# para que la imagen de Docker se pueda construir desde un clon limpio.
+# Cualquier otro archivo se regenera con scripts/training/main.py
 models/**
 !models/README.md
+!models/modelo_final.joblib
+!models/modelo_final.json
 
 # Registro local de experimentos (MLflow)
 mlflow.db
