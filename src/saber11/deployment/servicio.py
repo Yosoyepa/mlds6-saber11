@@ -12,6 +12,9 @@ Rutas
 
 El servicio no guarda estado entre solicitudes ni almacena los datos que
 recibe: cada instancia es intercambiable y se puede escalar agregando copias.
+
+Las solicitudes individuales que coinciden en el tiempo se evalúan juntas en
+una sola llamada al modelo (ver ``saber11.deployment.agrupacion``).
 """
 
 from __future__ import annotations
@@ -29,6 +32,7 @@ from fastapi.security import APIKeyHeader
 
 import saber11
 from saber11.deployment import esquemas
+from saber11.deployment.agrupacion import Agrupador
 from saber11.deployment.configuracion import Configuracion
 from saber11.deployment.prediccion import ModeloNoDisponible, Predictor
 
@@ -129,7 +133,13 @@ def crear_aplicacion(configuracion: Optional[Configuracion] = None, predictor: O
                 logger.error("El servicio arranca sin modelo: %s", error)
         if not configuracion.clave_api:
             logger.warning("SABER11_CLAVE_API no está definida: las rutas de predicción quedan abiertas.")
-        yield
+        agrupador = Agrupador(lambda grupo: evaluar(aplicacion.state.predictor, grupo, solicitudes=len(grupo)), configuracion.agrupar_hasta, configuracion.espera_de_agrupacion_ms / 1000)
+        aplicacion.state.agrupador = agrupador
+        await agrupador.iniciar()
+        try:
+            yield
+        finally:
+            await agrupador.detener()
 
     aplicacion = FastAPI(
         title="Alerta temprana Saber 11",
@@ -157,22 +167,23 @@ def crear_aplicacion(configuracion: Optional[Configuracion] = None, predictor: O
         logger.info("%s %s -> %d en %.1f ms", solicitud.method, solicitud.url.path, respuesta.status_code, milisegundos)
         return respuesta
 
-    def exigir_clave(clave: Optional[str] = Security(_encabezado_de_clave)) -> None:
+    async def exigir_clave(clave: Optional[str] = Security(_encabezado_de_clave)) -> None:
         esperada = configuracion.clave_api
         if esperada and not (clave and secrets.compare_digest(clave.encode(), esperada.encode())):
             raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Falta el encabezado X-API-Key o su valor no es válido.")
 
-    def obtener_predictor(solicitud: Request) -> Predictor:
+    async def obtener_predictor(solicitud: Request) -> Predictor:
         disponible = solicitud.app.state.predictor
         if disponible is None:
             raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, "El modelo no está cargado.")
         return disponible
 
-    def evaluar(modelo: Predictor, estudiantes: List[esquemas.Estudiante]) -> List[esquemas.Prediccion]:
+    def evaluar(modelo: Predictor, estudiantes: List[esquemas.Estudiante], solicitudes: int = 1) -> List[esquemas.Prediccion]:
+        """Llama al modelo. Corre en el hilo del modelo, nunca en el bucle de eventos."""
         inicio = time.perf_counter()
         predicciones = modelo.predecir(estudiantes)
         aplicacion.state.contadores.sumar(
-            solicitudes_de_prediccion=1,
+            solicitudes_de_prediccion=solicitudes,
             estudiantes_evaluados=len(predicciones),
             alertas_emitidas=sum(p.alerta for p in predicciones),
             llamadas_al_modelo=1,
@@ -181,23 +192,23 @@ def crear_aplicacion(configuracion: Optional[Configuracion] = None, predictor: O
         return predicciones
 
     @aplicacion.get("/", include_in_schema=False)
-    def inicio() -> Dict[str, str]:
+    async def inicio() -> Dict[str, str]:
         return {"servicio": aplicacion.title, "version": aplicacion.version, "documentacion": "/docs", "modelo": "/modelo"}
 
     @aplicacion.get("/salud", response_model=esquemas.Salud, tags=["Estado"], summary="El proceso responde")
-    def salud() -> esquemas.Salud:
+    async def salud() -> esquemas.Salud:
         return esquemas.Salud(estado="ok")
 
     @aplicacion.get("/listo", response_model=esquemas.Salud, tags=["Estado"], summary="El modelo está cargado")
-    def listo(modelo: Predictor = Depends(obtener_predictor)) -> esquemas.Salud:
+    async def listo(modelo: Predictor = Depends(obtener_predictor)) -> esquemas.Salud:
         return esquemas.Salud(estado="listo", modelo=modelo.version)
 
     @aplicacion.get("/metricas", tags=["Estado"], summary="Contadores de uso del proceso")
-    def metricas() -> Dict[str, float]:
+    async def metricas() -> Dict[str, float]:
         return aplicacion.state.contadores.leer()
 
     @aplicacion.get("/modelo", response_model=esquemas.FichaModelo, tags=["Modelo"], summary="Modelo en servicio y datos que recibe")
-    def ficha(modelo: Predictor = Depends(obtener_predictor)) -> esquemas.FichaModelo:
+    async def ficha(modelo: Predictor = Depends(obtener_predictor)) -> esquemas.FichaModelo:
         datos = modelo.ficha
         return esquemas.FichaModelo(
             nombre=str(datos.get("nombre", "")),
@@ -221,8 +232,8 @@ def crear_aplicacion(configuracion: Optional[Configuracion] = None, predictor: O
         summary="Predicción de un estudiante",
         dependencies=[Depends(exigir_clave)],
     )
-    def predecir_uno(estudiante: esquemas.Estudiante, modelo: Predictor = Depends(obtener_predictor)) -> esquemas.RespuestaIndividual:
-        prediccion = evaluar(modelo, [estudiante])[0]
+    async def predecir_uno(estudiante: esquemas.Estudiante, modelo: Predictor = Depends(obtener_predictor)) -> esquemas.RespuestaIndividual:
+        prediccion = await aplicacion.state.agrupador.procesar(estudiante)
         return esquemas.RespuestaIndividual(**prediccion.model_dump(), umbral=modelo.umbral, modelo=modelo.version)
 
     @aplicacion.post(
@@ -232,14 +243,14 @@ def crear_aplicacion(configuracion: Optional[Configuracion] = None, predictor: O
         summary="Predicción de muchos estudiantes",
         dependencies=[Depends(exigir_clave)],
     )
-    def predecir_lote(solicitud: esquemas.SolicitudLote, modelo: Predictor = Depends(obtener_predictor)) -> esquemas.RespuestaLote:
+    async def predecir_lote(solicitud: esquemas.SolicitudLote, modelo: Predictor = Depends(obtener_predictor)) -> esquemas.RespuestaLote:
         cantidad = len(solicitud.estudiantes)
         if cantidad > configuracion.maximo_por_lote:
             raise HTTPException(
                 413,
                 f"La solicitud trae {cantidad} estudiantes; el máximo por lote es {configuracion.maximo_por_lote}.",
             )
-        predicciones = evaluar(modelo, solicitud.estudiantes)
+        predicciones = await aplicacion.state.agrupador.ejecutar(evaluar, modelo, solicitud.estudiantes)
         alertas = sum(p.alerta for p in predicciones)
         return esquemas.RespuestaLote(
             predicciones=predicciones,

@@ -6,13 +6,17 @@ cliente real y mide tiempos de respuesta y capacidad en dos usos:
 * **Individual**: clientes simultáneos que piden un estudiante por solicitud.
 * **Por lotes**: una solicitud con cientos o miles de estudiantes.
 
+Compara tres configuraciones del servicio. Las deja arrancadas a la vez y las
+mide intercaladas en varias rondas, porque el rendimiento del equipo cambia de
+un minuto a otro y medirlas una detrás de otra favorecería a alguna.
+
 Escribe los resultados en ``docs/deployment/tablas``. El cliente y el servicio
 corren en el mismo equipo, así que las cifras no incluyen la red.
 
 Uso (desde la raíz del repositorio)::
 
     python scripts/deployment/prueba_de_carga.py
-    python scripts/deployment/prueba_de_carga.py --segundos 3     # corrida rápida
+    python scripts/deployment/prueba_de_carga.py --rondas 1 --segundos 3     # corrida rápida
 """
 
 from __future__ import annotations
@@ -28,6 +32,7 @@ import subprocess
 import sys
 import threading
 import time
+from contextlib import ExitStack
 from pathlib import Path
 from typing import Dict, List, Optional
 
@@ -51,8 +56,12 @@ MUNICIPIOS = ["11001", "05001", "76001", "08001", "13001", "73001", "27001", "52
 
 #: Configuraciones del servicio que se comparan: nombre y variables de entorno.
 VARIANTES: Dict[str, Dict[str, str]] = {
-    "Una llamada al modelo por solicitud": {},
+    "Una llamada al modelo por solicitud": {"SABER11_AGRUPAR_HASTA": "1"},
+    "Solicitudes simultáneas agrupadas": {"SABER11_AGRUPAR_HASTA": "256"},
+    "Agrupadas, con espera de 20 ms": {"SABER11_AGRUPAR_HASTA": "256", "SABER11_ESPERA_DE_AGRUPACION_MS": "20"},
 }
+#: La configuración por defecto del servicio; con ella se mide la ruta por lotes y la memoria.
+VARIANTE_EN_SERVICIO = "Solicitudes simultáneas agrupadas"
 
 
 def generar_estudiantes(n: int, semilla: int = SEMILLA) -> List[dict]:
@@ -161,7 +170,7 @@ def enviar(conexion: http.client.HTTPConnection, metodo: str, ruta: str, cuerpo:
 # --------------------------------------------------------------------------
 # Mediciones
 # --------------------------------------------------------------------------
-def resumir(milisegundos: List[float]) -> Dict[str, float]:
+def percentiles(milisegundos: List[float]) -> Dict[str, float]:
     ordenados = np.sort(milisegundos)
     return {
         "mediana_ms": round(float(np.percentile(ordenados, 50)), 1),
@@ -171,8 +180,12 @@ def resumir(milisegundos: List[float]) -> Dict[str, float]:
     }
 
 
-def medir_individual(servicio: Servicio, clientes: int, segundos: float, cuerpos: List[bytes]) -> Dict[str, float]:
-    """``clientes`` hilos piden un estudiante por solicitud, sin pausa, durante ``segundos``."""
+def medir_individual(servicio: Servicio, clientes: int, segundos: float, cuerpos: List[bytes]) -> Dict[str, object]:
+    """``clientes`` hilos piden un estudiante por solicitud, sin pausa, durante ``segundos``.
+
+    Devuelve los tiempos de cada solicitud (ms), los errores, las solicitudes
+    por segundo y cuántas solicitudes atendió el servicio por llamada al modelo.
+    """
     tiempos: List[List[float]] = [[] for _ in range(clientes)]
     errores = [0] * clientes
     partida = threading.Barrier(clientes + 1)
@@ -196,6 +209,7 @@ def medir_individual(servicio: Servicio, clientes: int, segundos: float, cuerpos
             posicion += clientes
         conexion.close()
 
+    antes = json.loads(servicio.pedir("GET", "/metricas")[1])
     hilos = [threading.Thread(target=cliente, args=(numero,)) for numero in range(clientes)]
     for hilo in hilos:
         hilo.start()
@@ -206,19 +220,21 @@ def medir_individual(servicio: Servicio, clientes: int, segundos: float, cuerpos
     for hilo in hilos:
         hilo.join()
     transcurrido = time.perf_counter() - inicio
+    despues = json.loads(servicio.pedir("GET", "/metricas")[1])
+
     todos = [t for lista in tiempos for t in lista]
+    llamadas = despues["llamadas_al_modelo"] - antes["llamadas_al_modelo"]
+    atendidas = despues["solicitudes_de_prediccion"] - antes["solicitudes_de_prediccion"]
     return {
-        "clientes": clientes,
-        "solicitudes": len(todos),
+        "tiempos": todos,
         "errores": int(sum(errores)),
-        "solicitudes_por_segundo": round(len(todos) / transcurrido, 1),
-        **resumir(todos),
+        "por_segundo": len(todos) / transcurrido,
+        "por_llamada": atendidas / llamadas if llamadas else 0.0,
     }
 
 
-def medir_lote(servicio: Servicio, estudiantes: List[dict], repeticiones: int) -> Dict[str, float]:
-    """Una solicitud por lotes, repetida; se informa la mediana."""
-    cuerpo = json.dumps({"estudiantes": estudiantes}).encode("utf-8")
+def medir_lote(servicio: Servicio, cuerpo: bytes, repeticiones: int) -> Dict[str, object]:
+    """Envía varias veces la misma solicitud por lotes; devuelve los tiempos (ms) y los errores."""
     conexion = servicio.conectar()
     tiempos, errores = [], 0
     for _ in range(repeticiones + 1):
@@ -227,17 +243,7 @@ def medir_lote(servicio: Servicio, estudiantes: List[dict], repeticiones: int) -
         tiempos.append((time.perf_counter() - inicio) * 1000)
         errores += estado != 200
     conexion.close()
-    tiempos = tiempos[1:]  # la primera calienta la conexión
-    mediana = statistics.median(tiempos)
-    return {
-        "estudiantes_por_solicitud": len(estudiantes),
-        "repeticiones": repeticiones,
-        "errores": errores,
-        "mediana_ms": round(mediana, 1),
-        "maximo_ms": round(max(tiempos), 1),
-        "estudiantes_por_segundo": int(round(len(estudiantes) / (mediana / 1000), -1)),
-        "kb_por_solicitud": round(len(cuerpo) / 1024, 1),
-    }
+    return {"tiempos": tiempos[1:], "errores": errores}  # la primera calienta la conexión
 
 
 def descripcion_del_equipo() -> Dict[str, object]:
@@ -252,43 +258,93 @@ def descripcion_del_equipo() -> Dict[str, object]:
 
 def main() -> None:
     analizador = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    analizador.add_argument("--segundos", type=float, default=8.0, help="Duración de cada medición individual.")
-    analizador.add_argument("--repeticiones", type=int, default=7, help="Repeticiones de cada solicitud por lotes.")
+    analizador.add_argument("--segundos", type=float, default=5.0, help="Duración de cada medición individual.")
+    analizador.add_argument("--rondas", type=int, default=3, help="Veces que se repite cada medición.")
+    analizador.add_argument("--repeticiones", type=int, default=3, help="Repeticiones de cada lote en cada ronda.")
     analizador.add_argument("--salida", type=Path, default=DIRECTORIO_TABLAS, help="Carpeta de resultados.")
     argumentos = analizador.parse_args()
 
     estudiantes = generar_estudiantes(max(LOTES))
     cuerpos = [json.dumps(estudiante).encode("utf-8") for estudiante in estudiantes[:500]]
-    individuales, lotes, memoria = [], [], {}
+    cuerpos_de_lote = {n: json.dumps({"estudiantes": estudiantes[:n]}).encode("utf-8") for n in LOTES}
+    individual: Dict[tuple, List[dict]] = {}
+    por_lotes: Dict[int, List[dict]] = {n: [] for n in LOTES}
 
-    for variante, entorno in VARIANTES.items():
-        with Servicio({**entorno, "SABER11_MAXIMO_POR_LOTE": str(max(LOTES))}) as servicio:
-            ficha = json.loads(servicio.pedir("GET", "/modelo")[1])
-            en_reposo = servicio.memoria_mb()
+    with ExitStack() as abiertos:
+        # Todas las variantes quedan arrancadas y se miden intercaladas, ronda por ronda: el
+        # rendimiento del equipo cambia con el tiempo y así cada comparación se hace en
+        # condiciones parecidas.
+        servicios = {
+            variante: abiertos.enter_context(Servicio({**entorno, "SABER11_MAXIMO_POR_LOTE": str(max(LOTES))}))
+            for variante, entorno in VARIANTES.items()
+        }
+        referencia = servicios[VARIANTE_EN_SERVICIO]
+        ficha = json.loads(referencia.pedir("GET", "/modelo")[1])
+        memoria = {"en_reposo_mb": referencia.memoria_mb()}
+
+        for ronda in range(1, argumentos.rondas + 1):
             for clientes in CLIENTES:
-                fila = medir_individual(servicio, clientes, argumentos.segundos, cuerpos)
-                individuales.append({"variante": variante, **fila})
-                print(f"[{variante}] {clientes:>3} clientes: {fila['solicitudes_por_segundo']:>7} sol/s | mediana {fila['mediana_ms']} ms | p95 {fila['p95_ms']} ms | errores {fila['errores']}")
-            if not lotes:  # la ruta por lotes es la misma en todas las variantes
-                for cantidad in LOTES:
-                    fila = medir_lote(servicio, estudiantes[:cantidad], argumentos.repeticiones)
-                    lotes.append(fila)
-                    print(f"lote de {cantidad:>5}: mediana {fila['mediana_ms']} ms | {fila['estudiantes_por_segundo']} estudiantes/s | errores {fila['errores']}")
-            memoria[variante] = {"en_reposo_mb": en_reposo, "tras_la_prueba_mb": servicio.memoria_mb()}
-            contadores = json.loads(servicio.pedir("GET", "/metricas")[1])
-            print(f"[{variante}] memoria {memoria[variante]} | contadores {contadores}")
+                for variante, servicio in servicios.items():
+                    medicion = medir_individual(servicio, clientes, argumentos.segundos, cuerpos)
+                    individual.setdefault((variante, clientes), []).append(medicion)
+                    print(f"ronda {ronda} | {variante:<38} | {clientes:>3} clientes | {medicion['por_segundo']:>6.1f} sol/s | mediana {np.median(medicion['tiempos']):>7.1f} ms", flush=True)
+            for cantidad in LOTES:
+                medicion = medir_lote(referencia, cuerpos_de_lote[cantidad], argumentos.repeticiones)
+                por_lotes[cantidad].append(medicion)
+                print(f"ronda {ronda} | lote de {cantidad:>5} | mediana {np.median(medicion['tiempos']):>7.1f} ms", flush=True)
+        memoria["tras_la_prueba_mb"] = referencia.memoria_mb()
+
+    filas = []
+    for (variante, clientes), mediciones in individual.items():
+        capacidad = [m["por_segundo"] for m in mediciones]
+        filas.append(
+            {
+                "variante": variante,
+                "clientes": clientes,
+                "solicitudes": sum(len(m["tiempos"]) for m in mediciones),
+                "errores": sum(m["errores"] for m in mediciones),
+                "solicitudes_por_segundo": round(statistics.median(capacidad), 1),
+                "por_segundo_minimo": round(min(capacidad), 1),
+                "por_segundo_maximo": round(max(capacidad), 1),
+                **percentiles([t for m in mediciones for t in m["tiempos"]]),
+                "solicitudes_por_llamada_al_modelo": round(statistics.median(m["por_llamada"] for m in mediciones), 1),
+            }
+        )
+    tabla_individual = pd.DataFrame(filas).sort_values(["variante", "clientes"], key=lambda s: s.map({v: i for i, v in enumerate(VARIANTES)}) if s.name == "variante" else s)
+
+    filas = []
+    for cantidad, mediciones in por_lotes.items():
+        tiempos = [t for m in mediciones for t in m["tiempos"]]
+        mediana = statistics.median(tiempos)
+        filas.append(
+            {
+                "estudiantes_por_solicitud": cantidad,
+                "solicitudes": len(tiempos),
+                "errores": sum(m["errores"] for m in mediciones),
+                "mediana_ms": round(mediana, 1),
+                "minimo_ms": round(min(tiempos), 1),
+                "maximo_ms": round(max(tiempos), 1),
+                "estudiantes_por_segundo": int(round(cantidad / (mediana / 1000), -1)),
+                "kb_por_solicitud": round(len(cuerpos_de_lote[cantidad]) / 1024, 1),
+            }
+        )
+    tabla_lotes = pd.DataFrame(filas)
 
     argumentos.salida.mkdir(parents=True, exist_ok=True)
-    pd.DataFrame(individuales).to_csv(argumentos.salida / "carga_individual.csv", index=False)
-    pd.DataFrame(lotes).to_csv(argumentos.salida / "carga_por_lotes.csv", index=False)
+    tabla_individual.to_csv(argumentos.salida / "carga_individual.csv", index=False)
+    tabla_lotes.to_csv(argumentos.salida / "carga_por_lotes.csv", index=False)
     resumen = {
         "equipo": descripcion_del_equipo(),
         "modelo": ficha["version"],
+        "rondas": argumentos.rondas,
         "segundos_por_medicion": argumentos.segundos,
+        "variante_en_servicio": VARIANTE_EN_SERVICIO,
         "memoria_del_servicio": memoria,
     }
     (argumentos.salida / "carga_resumen.json").write_text(json.dumps(resumen, ensure_ascii=False, indent=2), encoding="utf-8")
-    print(f"Resultados en {argumentos.salida}")
+    print(tabla_individual.drop(columns=["solicitudes"]).to_string(index=False))
+    print(tabla_lotes.to_string(index=False))
+    print(f"Memoria del servicio: {memoria}. Resultados en {argumentos.salida}")
 
 
 if __name__ == "__main__":

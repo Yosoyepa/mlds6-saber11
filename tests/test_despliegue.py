@@ -1,7 +1,9 @@
 """Pruebas del servicio de despliegue: contrato de entrada, predicción y rutas."""
 
+import asyncio
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import numpy as np
@@ -11,6 +13,7 @@ from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
 from saber11.deployment import entrada, esquemas
+from saber11.deployment.agrupacion import Agrupador
 from saber11.deployment.configuracion import Configuracion
 from saber11.deployment.esquemas import EJEMPLO_ESTUDIANTE, Estudiante
 from saber11.deployment.prediccion import ADVERTENCIA_MUNICIPIO, ModeloNoDisponible, Predictor
@@ -184,6 +187,80 @@ def test_el_predictor_no_carga_un_modelo_con_otra_huella(directorio_modelo, pred
 
 
 # --------------------------------------------------------------------------
+# Agrupación de solicitudes simultáneas
+# --------------------------------------------------------------------------
+def _atender_en_paralelo(agrupador: Agrupador, elementos: list) -> list:
+    async def correr():
+        await agrupador.iniciar()
+        try:
+            return await asyncio.gather(*(agrupador.procesar(e) for e in elementos), return_exceptions=True)
+        finally:
+            await agrupador.detener()
+
+    return asyncio.run(correr())
+
+
+def test_el_agrupador_reune_lo_que_llega_mientras_el_modelo_esta_ocupado():
+    llamadas = []
+
+    def modelo_lento(grupo):
+        llamadas.append(len(grupo))
+        time.sleep(0.05)
+        return [elemento * 10 for elemento in grupo]
+
+    resultados = _atender_en_paralelo(Agrupador(modelo_lento, maximo=8), list(range(20)))
+
+    assert resultados == [elemento * 10 for elemento in range(20)]  # cada solicitud recibe su resultado
+    assert sum(llamadas) == 20
+    assert len(llamadas) < 20 and max(llamadas) <= 8
+
+
+def test_el_agrupador_con_maximo_uno_no_agrupa():
+    llamadas = []
+    resultados = _atender_en_paralelo(Agrupador(lambda grupo: llamadas.append(len(grupo)) or grupo, maximo=1), [1, 2, 3])
+    assert resultados == [1, 2, 3] and llamadas == [1, 1, 1]
+
+
+def test_el_agrupador_con_espera_reune_solicitudes_que_llegan_escalonadas():
+    llamadas = []
+    agrupador = Agrupador(lambda grupo: llamadas.append(len(grupo)) or grupo, maximo=8, espera=0.5)
+
+    async def correr():
+        await agrupador.iniciar()
+        try:
+            tareas = []
+            for elemento in range(3):
+                tareas.append(asyncio.create_task(agrupador.procesar(elemento)))
+                await asyncio.sleep(0.02)
+            return await asyncio.gather(*tareas)
+        finally:
+            await agrupador.detener()
+
+    assert asyncio.run(correr()) == [0, 1, 2] and llamadas == [3]
+
+
+def test_un_error_del_modelo_llega_a_las_solicitudes_del_grupo_y_el_servicio_sigue():
+    def falla_con_negativos(grupo):
+        if any(elemento < 0 for elemento in grupo):
+            raise ValueError("entrada inesperada")
+        return grupo
+
+    agrupador = Agrupador(falla_con_negativos, maximo=4)
+
+    async def correr():
+        await agrupador.iniciar()
+        try:
+            primero = await asyncio.gather(agrupador.procesar(-1), return_exceptions=True)
+            despues = await agrupador.procesar(5)
+            return primero, despues
+        finally:
+            await agrupador.detener()
+
+    primero, despues = asyncio.run(correr())
+    assert isinstance(primero[0], ValueError) and despues == 5
+
+
+# --------------------------------------------------------------------------
 # Rutas del servicio
 # --------------------------------------------------------------------------
 def test_estado_y_ficha_del_modelo(cliente, predictor):
@@ -257,6 +334,7 @@ def test_la_configuracion_se_lee_del_entorno():
         {"SABER11_CLAVE_API": " abc ", "SABER11_MAXIMO_POR_LOTE": "200", "SABER11_ORIGENES_CORS": "https://a.co, https://b.co", "SABER11_SHA256_MODELO": "ABC"}
     )
     assert (configuracion.clave_api, configuracion.maximo_por_lote, configuracion.sha256_modelo) == ("abc", 200, "abc")
+    assert Configuracion.desde_entorno({"SABER11_AGRUPAR_HASTA": "1"}).agrupar_hasta == 1
     assert configuracion.origenes_cors == ("https://a.co", "https://b.co")
     assert Configuracion.desde_entorno({}) == Configuracion()
     with pytest.raises(ValueError):

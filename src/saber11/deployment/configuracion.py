@@ -33,6 +33,12 @@ class Configuracion:
         el servicio no arranca.
     maximo_por_lote:
         Número máximo de estudiantes en una solicitud por lotes.
+    agrupar_hasta:
+        Cuántas solicitudes individuales simultáneas se evalúan, como mucho,
+        en una sola llamada al modelo. Con 1 no se agrupan.
+    espera_de_agrupacion_ms:
+        Milisegundos que el servicio aguarda a que lleguen más solicitudes
+        antes de llamar al modelo. Con 0 no espera.
     origenes_cors:
         Orígenes web autorizados a llamar al servicio desde un navegador.
     nivel_de_registro:
@@ -43,6 +49,8 @@ class Configuracion:
     clave_api: Optional[str] = None
     sha256_modelo: Optional[str] = None
     maximo_por_lote: int = 5000
+    agrupar_hasta: int = 256
+    espera_de_agrupacion_ms: float = 0.0
     origenes_cors: Tuple[str, ...] = ()
     nivel_de_registro: str = "INFO"
 
@@ -55,15 +63,20 @@ class Configuracion:
             valor = entorno.get(PREFIJO + nombre, "").strip()
             return valor or None
 
-        maximo = int(leer("MAXIMO_POR_LOTE") or cls.maximo_por_lote)
-        if maximo < 1:
-            raise ValueError(f"{PREFIJO}MAXIMO_POR_LOTE debe ser un entero positivo.")
+        def entero_positivo(nombre: str, por_defecto: int) -> int:
+            valor = int(leer(nombre) or por_defecto)
+            if valor < 1:
+                raise ValueError(f"{PREFIJO}{nombre} debe ser un entero positivo.")
+            return valor
+
         huella = leer("SHA256_MODELO")
         return cls(
             directorio_modelo=Path(leer("DIRECTORIO_MODELO") or cls.directorio_modelo),
             clave_api=leer("CLAVE_API"),
             sha256_modelo=huella.lower() if huella else None,
-            maximo_por_lote=maximo,
+            maximo_por_lote=entero_positivo("MAXIMO_POR_LOTE", cls.maximo_por_lote),
+            agrupar_hasta=entero_positivo("AGRUPAR_HASTA", cls.agrupar_hasta),
+            espera_de_agrupacion_ms=max(0.0, float(leer("ESPERA_DE_AGRUPACION_MS") or cls.espera_de_agrupacion_ms)),
             origenes_cors=tuple(o.strip() for o in (leer("ORIGENES_CORS") or "").split(",") if o.strip()),
             nivel_de_registro=(leer("NIVEL_DE_REGISTRO") or cls.nivel_de_registro).upper(),
         )

@@ -7,11 +7,11 @@
     "procesos_del_servicio": 1
   },
   "modelo": "boosting-2026-12-11-447dff1e",
-  "segundos_por_medicion": 8.0,
+  "rondas": 3,
+  "segundos_por_medicion": 5.0,
+  "variante_en_servicio": "Solicitudes simultáneas agrupadas",
   "memoria_del_servicio": {
-    "Una llamada al modelo por solicitud": {
-      "en_reposo_mb": 191.5,
-      "tras_la_prueba_mb": 227.8
-    }
+    "en_reposo_mb": 190.9,
+    "tras_la_prueba_mb": 221.7
   }
 }
