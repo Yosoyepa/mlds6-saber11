@@ -1,0 +1,5 @@
+id,estu_genero,estu_tipodocumento,edad,fami_estratovivienda,fami_educacionmadre,fami_educacionpadre,fami_personashogar,fami_cuartoshogar,fami_tieneinternet,fami_tienecomputador,fami_tienelavadora,fami_tieneautomovil,cole_naturaleza,cole_area_ubicacion,cole_genero,cole_jornada,cole_cod_mcpio_ubicacion
+fila-001,F,TI,17,Estrato 2,Secundaria (Bachillerato) completa,Primaria completa,5 a 6,Tres,Si,No,Si,No,OFICIAL,URBANO,MIXTO,MAÑANA,73001
+fila-002,M,TI,19,Estrato 1,Primaria incompleta,,5 a 6,Tres,No,No,No,No,OFICIAL,RURAL,MIXTO,SABATINA,27001
+fila-003,F,TI,17,Estrato 4,Educación profesional completa,Postgrado,3 a 4,Tres,Si,Si,Si,Si,NO OFICIAL,URBANO,MIXTO,COMPLETA,11001
+fila-004,F,TI,,,,,,,,,,,OFICIAL,URBANO,MIXTO,TARDE,05001

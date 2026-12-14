@@ -1,0 +1,20 @@
+{
+  "id": "fila-001",
+  "estu_genero": "F",
+  "estu_tipodocumento": "TI",
+  "edad": 17,
+  "fami_estratovivienda": "Estrato 2",
+  "fami_educacionmadre": "Secundaria (Bachillerato) completa",
+  "fami_educacionpadre": "Primaria completa",
+  "fami_personashogar": "5 a 6",
+  "fami_cuartoshogar": "Tres",
+  "fami_tieneinternet": "Si",
+  "fami_tienecomputador": "No",
+  "fami_tienelavadora": "Si",
+  "fami_tieneautomovil": "No",
+  "cole_naturaleza": "OFICIAL",
+  "cole_area_ubicacion": "URBANO",
+  "cole_genero": "MIXTO",
+  "cole_jornada": "MAÑANA",
+  "cole_cod_mcpio_ubicacion": "73001"
+}
