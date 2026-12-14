@@ -1,0 +1,18 @@
+# Despliegue en Render (https://render.com) a partir del Dockerfile del repositorio.
+#
+# En el panel de Render: New > Blueprint > elegir este repositorio.
+# La clave del servicio la genera Render; se consulta en Environment.
+services:
+  - type: web
+    name: saber11-alerta
+    runtime: docker
+    plan: free
+    region: virginia
+    healthCheckPath: /listo
+    # Solo se despliega un cambio cuando la integración continua lo aprueba.
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: SABER11_CLAVE_API
+        generateValue: true
+      - key: SABER11_SHA256_MODELO
+        value: 447dff1eec488c1d34ba89e80740849877866c7916af676ce9bd2412dd7821c9
