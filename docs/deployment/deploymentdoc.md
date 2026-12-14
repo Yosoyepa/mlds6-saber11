@@ -27,7 +27,7 @@ Las cifras de tiempo se midieron en el equipo de desarrollo, con el cliente y el
 | Elemento | Estado |
 | --- | --- |
 | Servicio en local (Windows 11, Python 3.12) | Comprobado: 29 pruebas automáticas, prueba de humo por HTTP y prueba de carga |
-| Imagen de Docker | Se construye, se arranca y se prueba en GitHub Actions en cada cambio. En el equipo de desarrollo no hay Docker |
+| Imagen de Docker | Comprobado en GitHub Actions, que la construye, la arranca y le corre la prueba de humo en cada cambio: 153 MB, usuario sin privilegios y la probabilidad esperada para el estudiante de ejemplo. En el equipo de desarrollo no hay Docker |
 | Despliegue en la nube | **No ejecutado.** Los pasos para Google Cloud Run y Render están documentados, pero no hay una instancia pública: requiere una cuenta con medio de pago |
 
 ## Infraestructura
@@ -53,7 +53,7 @@ Las cifras de tiempo se midieron en el equipo de desarrollo, con el cliente y el
   | Imagen base | `python:3.12-slim` |
   | CPU | 1 vCPU por instancia. No usa GPU |
   | Memoria | 512 MB bastan (el proceso ocupa 190 a 220 MB); 1 GB deja margen para lotes grandes |
-  | Disco | Solo la imagen. El servicio no escribe en disco |
+  | Disco | Solo la imagen: 153 MB según `docker image inspect` en GitHub Actions (según la configuración de Docker, esa cifra puede ser la de las capas comprimidas). El servicio no escribe en disco |
   | Red | Un puerto HTTP (8000 por defecto). No hace llamadas salientes |
   | Estado | Ninguno: no usa base de datos ni almacenamiento |
 
@@ -79,7 +79,7 @@ Las cifras de tiempo se midieron en el equipo de desarrollo, con el cliente y el
 - **Diagrama de arquitectura:**
 
   ```mermaid
-  flowchart LR
+  flowchart TB
       subgraph DES["Desarrollo"]
           D["Datos abiertos del ICFES"] --> T["Tubería DVC: preprocesamiento y entrenamiento"]
           T --> M[("Modelo final y su ficha")]
@@ -445,7 +445,7 @@ Precios en dólares, sin impuestos, consultados el 13 de diciembre de 2026 en la
 | Memoria, GiB por segundo | 0,0000025 USD | 0,0000035 USD |
 | Solicitudes | 0,40 USD por millón | 0,40 USD por millón |
 | Capa gratuita mensual | 180.000 vCPU-segundo, 360.000 GiB-segundo y 2 millones de solicitudes | Se aplica como descuento a precios de `us-central1` |
-| Almacenamiento de la imagen (Artifact Registry) | 0,10 USD por GiB al mes; los primeros 0,5 GiB son gratis | Igual |
+| Almacenamiento de la imagen (Artifact Registry) | 0,10 USD por GiB al mes; los primeros 0,5 GiB son gratis, y la imagen ocupa 153 MB | Igual |
 
 Supuesto: en una instancia de 1 vCPU, un lote de 1.000 estudiantes ocupa 1 segundo de CPU. Es cinco veces lo medido en local (0,19 s), para dejar margen.
 
