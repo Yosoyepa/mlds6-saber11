@@ -17,6 +17,7 @@ Uso (desde la raíz del repositorio)::
 
     python scripts/deployment/prueba_de_carga.py
     python scripts/deployment/prueba_de_carga.py --rondas 1 --segundos 3     # corrida rápida
+    python scripts/deployment/prueba_de_carga.py --solo-figura               # redibuja sin medir
 """
 
 from __future__ import annotations
@@ -49,6 +50,7 @@ except ModuleNotFoundError:
 from saber11.deployment import esquemas  # noqa: E402
 
 DIRECTORIO_TABLAS = RAIZ / "docs" / "deployment" / "tablas"
+DIRECTORIO_FIGURAS = RAIZ / "docs" / "deployment" / "figuras"
 SEMILLA = 42
 CLIENTES = [1, 4, 16, 64]
 LOTES = [100, 1000, 5000]
@@ -62,6 +64,12 @@ VARIANTES: Dict[str, Dict[str, str]] = {
 }
 #: La configuración por defecto del servicio; con ella se mide la ruta por lotes y la memoria.
 VARIANTE_EN_SERVICIO = "Solicitudes simultáneas agrupadas"
+PUNTO_DE_PARTIDA = "Una llamada al modelo por solicitud"
+ROTULOS = {
+    PUNTO_DE_PARTIDA: "Sin agrupar",
+    VARIANTE_EN_SERVICIO: "Agrupadas",
+    "Agrupadas, con espera de 20 ms": "Agrupadas, espera 20 ms",
+}
 
 
 def generar_estudiantes(n: int, semilla: int = SEMILLA) -> List[dict]:
@@ -256,13 +264,31 @@ def descripcion_del_equipo() -> Dict[str, object]:
     }
 
 
+def dibujar(directorio_tablas: Path) -> Path:
+    """Dibuja la figura del reporte a partir de la tabla de resultados."""
+    import matplotlib
+
+    matplotlib.use("Agg")  # se dibuja a archivo: no requiere entorno gráfico
+    from saber11.visualization import graficos
+    from saber11.visualization.graficos_despliegue import capacidad_y_espera
+
+    graficos.aplicar_estilo()
+    tabla = pd.read_csv(directorio_tablas / "carga_individual.csv")
+    figura = capacidad_y_espera(tabla, VARIANTE_EN_SERVICIO, PUNTO_DE_PARTIDA, ROTULOS)
+    return graficos.guardar(figura, DIRECTORIO_FIGURAS / "01_prueba_de_carga.png")
+
+
 def main() -> None:
     analizador = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    analizador.add_argument("--solo-figura", action="store_true", help="No mide: vuelve a dibujar la figura con la tabla guardada.")
     analizador.add_argument("--segundos", type=float, default=5.0, help="Duración de cada medición individual.")
     analizador.add_argument("--rondas", type=int, default=3, help="Veces que se repite cada medición.")
     analizador.add_argument("--repeticiones", type=int, default=3, help="Repeticiones de cada lote en cada ronda.")
     analizador.add_argument("--salida", type=Path, default=DIRECTORIO_TABLAS, help="Carpeta de resultados.")
     argumentos = analizador.parse_args()
+    if argumentos.solo_figura:
+        print(f"Figura en {dibujar(argumentos.salida)}")
+        return
 
     estudiantes = generar_estudiantes(max(LOTES))
     cuerpos = [json.dumps(estudiante).encode("utf-8") for estudiante in estudiantes[:500]]
@@ -345,6 +371,7 @@ def main() -> None:
     print(tabla_individual.drop(columns=["solicitudes"]).to_string(index=False))
     print(tabla_lotes.to_string(index=False))
     print(f"Memoria del servicio: {memoria}. Resultados en {argumentos.salida}")
+    print(f"Figura en {dibujar(argumentos.salida)}")
 
 
 if __name__ == "__main__":
