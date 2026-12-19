@@ -1,0 +1,2 @@
+modelo,version,alias,run_id,creada_utc,model_sha256,git_commit,data_version,familia
+saber11-bajo-desempeno,1,produccion,8f1a3a73095f4d62ad60732182dd8117,2026-12-19T13:37:22.530000+00:00,447dff1eec488c1d34ba89e80740849877866c7916af676ce9bd2412dd7821c9,ffe7c72f00269820192c22cd5d8e7e6de2c258ef,5419196c,boosting
