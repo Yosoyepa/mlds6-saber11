@@ -126,10 +126,13 @@ dvc repro                          # ejecuta solo las etapas desactualizadas
 pip install -e ".[servicio]"       # servicio web (FastAPI)
 python scripts/deployment/prueba_de_carga.py
 
-pip install -e ".[experimentos]"   # registro de experimentos en MLflow
-python scripts/training/main.py --mlflow
+pip install -e ".[experimentos]"   # registro de experimentos y versiones del modelo en MLflow
+python scripts/training/main.py --mlflow          # al entrenar
+python scripts/training/registrar_en_mlflow.py    # con los resultados ya versionados, sin reentrenar
 mlflow ui --backend-store-uri sqlite:///mlflow.db
 ```
+
+Cada ejecución de MLflow lleva el commit de Git, la versión de los datos según `dvc.lock` y la fase de TDSP, y el modelo final queda como versión del modelo registrado `saber11-bajo-desempeno` con el alias `produccion`. El resumen y las capturas están en [docs/modeling/mlflow](docs/modeling/mlflow/README.md).
 
 ### Servir el modelo
 

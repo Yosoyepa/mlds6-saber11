@@ -136,7 +136,7 @@ El *gradient boosting* es el mejor en las tres métricas y se eligió por tener 
 
 ![Precisión y recall según el umbral](figuras/05_precision_y_recall_por_umbral.png)
 
-**Reproducibilidad.** El entrenamiento usa semillas fijas: repetirlo produce el mismo modelo y el mismo umbral. El archivo `models/modelo_final.json` guarda los hiperparámetros, las variables, el umbral, las métricas de validación y la versión de scikit-learn (1.9.1). La tubería completa está en `dvc.yaml` y los experimentos pueden registrarse en MLflow con `--mlflow`.
+**Reproducibilidad.** El entrenamiento usa semillas fijas: repetirlo produce el mismo modelo y el mismo umbral. El archivo `models/modelo_final.json` guarda los hiperparámetros, las variables, el umbral, las métricas de validación y la versión de scikit-learn (1.9.1). La tubería completa está en `dvc.yaml`. Los experimentos están registrados en MLflow, con el commit, la versión de los datos y la fase de TDSP de cada ejecución, y el modelo final es la versión 1 del modelo registrado `saber11-bajo-desempeno` (alias `produccion`), con la misma huella SHA-256 que el modelo desplegado. El resumen y las capturas están en [mlflow/](mlflow/README.md).
 
 ## Evaluación del Modelo
 
